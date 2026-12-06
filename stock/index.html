@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>나의 주식 노트</title>
+<style>
+  :root {
+    --accent: #ffd43b;
+    --accent-dark: #f0b400;
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --text: #191f28;
+    --sub: #8b95a1;
+    --line: #eef0f3;
+    --up: #f04452;
+    --down: #3182f6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  }
+  .app {
+    max-width: 520px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding-bottom: 80px;
+  }
+  header {
+    background: var(--accent);
+    padding: 22px 20px 18px;
+  }
+  header h1 { margin: 0; font-size: 1.4em; }
+  header p { margin: 4px 0 0; font-size: 0.9em; color: #5a4a00; }
+
+  section { padding: 16px; display: none; }
+  section.active { display: block; }
+  h2 { font-size: 1.1em; margin: 8px 4px 12px; }
+
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid .card { margin-bottom: 0; padding: 8px; }
+  .idx-title { font-size: 0.85em; color: var(--sub); margin: 4px 6px 0; }
+  .idx-img { width: 100%; display: block; border-radius: 8px; }
+
+  /* 관심 종목 */
+  .stock {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 4px; border-bottom: 1px solid var(--line); cursor: pointer;
+  }
+  .stock:last-child { border-bottom: none; }
+  .stock .name { font-weight: bold; }
+  .stock .code { font-size: 0.8em; color: var(--sub); margin-top: 2px; }
+  .stock .del {
+    border: none; background: none; color: var(--sub);
+    font-size: 1.1em; cursor: pointer; padding: 4px 8px;
+  }
+  .stock.selected { background: #fffbe6; border-radius: 10px; }
+
+  .chart-box { min-height: 260px; }
+  .chart-box img { width: 100%; border-radius: 8px; }
+  .chart-tabs { display: flex; gap: 6px; margin: 8px 0; }
+  .chart-tabs button {
+    flex: 1; border: 1px solid var(--line); background: #fff;
+    border-radius: 8px; padding: 6px; cursor: pointer; font-size: 0.85em;
+  }
+  .chart-tabs button.on { background: var(--accent); border-color: var(--accent); font-weight: bold; }
+  .link { display: inline-block; margin-top: 8px; font-size: 0.85em; color: var(--down); }
+
+  form.add { display: flex; gap: 6px; flex-wrap: wrap; }
+  form.add input {
+    flex: 1; min-width: 100px; padding: 10px; border: 1px solid var(--line);
+    border-radius: 10px; font-size: 0.95em;
+  }
+  .btn {
+    background: var(--accent); border: none; border-radius: 10px;
+    padding: 10px 14px; font-weight: bold; cursor: pointer; font-size: 0.95em;
+  }
+  .hint { font-size: 0.8em; color: var(--sub); margin: 8px 2px 0; line-height: 1.5; }
+
+  /* 보유 종목 */
+  .summary { text-align: center; padding: 20px 14px; }
+  .summary .label { color: var(--sub); font-size: 0.9em; }
+  .summary .big { font-size: 1.7em; font-weight: bold; margin: 6px 0; }
+  .hold { padding: 12px 4px; border-bottom: 1px solid var(--line); }
+  .hold:last-child { border-bottom: none; }
+  .hold-top { display: flex; justify-content: space-between; align-items: center; }
+  .hold-sub { font-size: 0.85em; color: var(--sub); margin-top: 4px; }
+  .hold input.now {
+    width: 110px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; text-align: right;
+  }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+  .notice {
+    background: #fff8d6; border-radius: 12px; padding: 10px 12px;
+    font-size: 0.82em; color: #6b5800; line-height: 1.5; margin-bottom: 12px;
+  }
+
+  nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #fff; border-top: 1px solid var(--line);
+    display: flex; justify-content: center;
+  }
+  nav .inner { display: flex; width: 100%; max-width: 520px; }
+  nav button {
+    flex: 1; border: none; background: none; padding: 12px 0 14px;
+    font-size: 0.9em; color: var(--sub); cursor: pointer;
+  }
+  nav button .ico { display: block; font-size: 1.3em; margin-bottom: 2px; }
+  nav button.on { color: var(--text); font-weight: bold; }
+  footer { text-align: center; font-size: 0.75em; color: var(--sub); padding: 10px 20px 20px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>📈 나의 주식 노트</h1>
+    <p id="today"></p>
+  </header>
+
+  <!-- 홈: 시장 지수 -->
+  <section id="tab-home" class="active">
+    <h2>시장 지수</h2>
+    <div class="grid">
+      <div class="card"><div class="idx-title">코스피</div><img class="idx-img" alt="코스피 지수 차트" data-src="https://ssl.pstatic.net/imgfinance/chart/sise/siseMainKOSPI.png"></div>
+      <div class="card"><div class="idx-title">코스닥</div><img class="idx-img" alt="코스닥 지수 차트" data-src="https://ssl.pstatic.net/imgfinance/chart/sise/siseMainKOSDAQ.png"></div>
+    </div>
+    <h2 style="margin-top:20px">미국 · 환율</h2>
+    <div class="card"><div id="us-indices"></div></div>
+    <footer>지수·주가는 네이버 증권과 TradingView에서 받아 보여주며, 실시간이 아니라 조금 늦을 수 있어요.<br>참고용이며 투자 판단은 증권사 자료로 확인하세요.</footer>
+  </section>
+
+  <!-- 관심 종목 + 차트 -->
+  <section id="tab-watch">
+    <h2>관심 종목</h2>
+    <div class="card" id="watch-list"></div>
+
+    <div class="card">
+      <div style="font-weight:bold" id="chart-title">종목을 누르면 차트가 나와요</div>
+      <div class="chart-tabs" id="chart-tabs"></div>
+      <div class="chart-box" id="chart-box"></div>
+      <div id="chart-link"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:bold; margin-bottom:8px">종목 추가</div>
+      <form class="add" id="add-form">
+        <input id="add-name" placeholder="이름 (예: 현대차)" required>
+        <input id="add-code" placeholder="코드 (예: 005380, NVDA)" required>
+        <button class="btn" type="submit">추가</button>
+      </form>
+      <p class="hint">한국 주식은 숫자 6자리 종목코드, 미국 주식은 영어 약자(예: AAPL, TSLA)를 넣으세요.<br>관심 종목 목록은 이 기기의 브라우저에만 저장돼요.</p>
+    </div>
+  </section>
+
+  <!-- 보유 종목 -->
+  <section id="tab-hold">
+    <div class="notice">🔒 보유 종목은 <b>이 컴퓨터(브라우저)에만</b> 저장돼요. 깃허브에는 올라가지 않아서 다른 사람에게는 보이지 않아요. 다른 컴퓨터나 휴대폰에서는 따로 입력해야 해요.</div>
+    <div class="card summary">
+      <div class="label">총 평가 손익</div>
+      <div class="big" id="total-pl">0원</div>
+      <div class="label" id="total-detail">매수금액 0원 · 평가금액 0원</div>
+    </div>
+    <div class="card" id="hold-list"></div>
+    <div class="card">
+      <div style="font-weight:bold; margin-bottom:8px">보유 종목 추가</div>
+      <form class="add" id="hold-form">
+        <input id="h-name" placeholder="종목 이름" required>
+        <input id="h-price" type="number" min="0" step="any" placeholder="산 가격(1주)" required>
+        <input id="h-qty" type="number" min="0" step="any" placeholder="수량" required>
+        <button class="btn" type="submit">추가</button>
+      </form>
+      <p class="hint">추가한 뒤 목록에서 <b>현재가</b> 칸에 오늘 가격을 넣으면 수익률이 계산돼요.</p>
+    </div>
+  </section>
+</div>
+
+<nav><div class="inner">
+  <button class="on" data-tab="home"><span class="ico">🏠</span>홈</button>
+  <button data-tab="watch"><span class="ico">⭐</span>관심 종목</button>
+  <button data-tab="hold"><span class="ico">💼</span>내 보유</button>
+</div></nav>
+
+<script>
+// ---------- 저장 (브라우저에만) ----------
+function load(key, fallback) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  catch (e) { return fallback; }
+}
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+}
+
+// ---------- 날짜 ----------
+const d = new Date();
+document.getElementById('today').textContent =
+  d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 · 오늘의 시장';
+
+// ---------- 탭 ----------
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    window.scrollTo(0, 0);
+  });
+});
+
+// ---------- 지수 이미지 (새로고침 때마다 최신 그림) ----------
+document.querySelectorAll('img[data-src]').forEach(img => {
+  img.src = img.dataset.src + '?t=' + Date.now();
+});
+
+// ---------- TradingView 위젯 ----------
+function tvWidget(container, file, config) {
+  container.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = 'tradingview-widget-container';
+  const inner = document.createElement('div');
+  inner.className = 'tradingview-widget-container__widget';
+  wrap.appendChild(inner);
+  const s = document.createElement('script');
+  s.src = 'https://s3.tradingview.com/external-embedding/' + file;
+  s.async = true;
+  s.textContent = JSON.stringify(config);
+  wrap.appendChild(s);
+  container.appendChild(wrap);
+}
+
+tvWidget(document.getElementById('us-indices'), 'embed-widget-market-quotes.js', {
+  width: '100%', height: 330, locale: 'kr', colorTheme: 'light',
+  isTransparent: true, showSymbolLogo: true,
+  symbolsGroups: [{
+    name: '주요 지수',
+    symbols: [
+      { name: 'FOREXCOM:SPXUSD', displayName: 'S&P 500' },
+      { name: 'FOREXCOM:NSXUSD', displayName: '나스닥 100' },
+      { name: 'FOREXCOM:DJI', displayName: '다우존스' },
+      { name: 'FX_IDC:USDKRW', displayName: '원/달러 환율' }
+    ]
+  }]
+});
+
+// ---------- 관심 종목 ----------
+const DEFAULT_WATCH = [
+  { name: '삼성전자', code: '005930' },
+  { name: 'SK하이닉스', code: '000660' },
+  { name: '두산에너빌리티', code: '034020' },
+  { name: 'GS글로벌', code: '001250' },
+  { name: '엔비디아', code: 'NVDA' },
+  { name: '테슬라', code: 'TSLA' }
+];
+let watch = load('watch', DEFAULT_WATCH);
+let selected = null;
+let period = 'day';
+
+const isKR = code => /^\d{6}$/.test(code);
+
+function renderWatch() {
+  const box = document.getElementById('watch-list');
+  if (!watch.length) { box.innerHTML = '<p class="hint">관심 종목이 없어요. 아래에서 추가해 보세요.</p>'; return; }
+  box.innerHTML = '';
+  watch.forEach((s, i) => {
+    const row = document.createElement('div');
+    row.className = 'stock' + (selected === i ? ' selected' : '');
+    row.innerHTML =
+      '<div><div class="name"></div><div class="code"></div></div>' +
+      '<button class="del" title="삭제">✕</button>';
+    row.querySelector('.name').textContent = s.name;
+    row.querySelector('.code').textContent = (isKR(s.code) ? '한국 · ' : '미국 · ') + s.code;
+    row.addEventListener('click', () => { selected = i; renderWatch(); showChart(); });
+    row.querySelector('.del').addEventListener('click', e => {
+      e.stopPropagation();
+      if (!confirmDelete(s.name)) return;
+      watch.splice(i, 1);
+      if (selected === i) { selected = null; clearChart(); }
+      else if (selected > i) selected--;
+      save('watch', watch); renderWatch();
+    });
+    box.appendChild(row);
+  });
+}
+function confirmDelete(name) {
+  // 브라우저 팝업 대신 두 번 누르기로 확인
+  const now = Date.now();
+  if (confirmDelete.last === name && now - confirmDelete.t < 3000) return true;
+  confirmDelete.last = name; confirmDelete.t = now;
+  document.getElementById('chart-title').textContent = '“' + name + '” 지우려면 ✕를 한 번 더 누르세요';
+  return false;
+}
+
+function clearChart() {
+  document.getElementById('chart-title').textContent = '종목을 누르면 차트가 나와요';
+  document.getElementById('chart-tabs').innerHTML = '';
+  document.getElementById('chart-box').innerHTML = '';
+  document.getElementById('chart-link').innerHTML = '';
+}
+
+const PERIODS = [
+  { key: 'day', label: '일봉', naver: 'candle/day' },
+  { key: 'week', label: '주봉', naver: 'candle/week' },
+  { key: 'month', label: '월봉', naver: 'candle/month' }
+];
+
+function showChart() {
+  if (selected === null || !watch[selected]) return clearChart();
+  const s = watch[selected];
+  document.getElementById('chart-title').textContent = s.name + ' 차트';
+  const box = document.getElementById('chart-box');
+  const tabs = document.getElementById('chart-tabs');
+  const link = document.getElementById('chart-link');
+
+  if (isKR(s.code)) {
+    tabs.innerHTML = '';
+    PERIODS.forEach(p => {
+      const b = document.createElement('button');
+      b.textContent = p.label;
+      if (p.key === period) b.className = 'on';
+      b.addEventListener('click', () => { period = p.key; showChart(); });
+      tabs.appendChild(b);
+    });
+    const p = PERIODS.find(x => x.key === period);
+    box.innerHTML = '';
+    const img = document.createElement('img');
+    img.alt = s.name + ' 차트';
+    img.src = 'https://ssl.pstatic.net/imgfinance/chart/item/' + p.naver + '/' + s.code + '.png?t=' + Date.now();
+    box.appendChild(img);
+    link.innerHTML = '<a class="link" target="_blank" rel="noopener" href="https://finance.naver.com/item/main.naver?code=' +
+      s.code + '">네이버 증권에서 자세히 보기 ›</a>';
+  } else {
+    tabs.innerHTML = '';
+    tvWidget(box, 'embed-widget-symbol-overview.js', {
+      symbols: [[s.name, s.code.toUpperCase() + '|1M']],
+      chartOnly: false, width: '100%', height: 320, locale: 'kr',
+      colorTheme: 'light', isTransparent: true, autosize: false,
+      showVolume: false, hideDateRanges: false, scalePosition: 'right',
+      dateRanges: ['1d|1', '1m|30', '3m|60', '12m|1D', '60m|1W']
+    });
+    link.innerHTML = '<a class="link" target="_blank" rel="noopener" href="https://www.tradingview.com/symbols/' +
+      encodeURIComponent(s.code.toUpperCase()) + '/">TradingView에서 자세히 보기 ›</a>';
+  }
+}
+
+document.getElementById('add-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = document.getElementById('add-name').value.trim();
+  const code = document.getElementById('add-code').value.trim().toUpperCase();
+  if (!name || !code) return;
+  watch.push({ name, code });
+  save('watch', watch);
+  e.target.reset();
+  selected = watch.length - 1;
+  renderWatch(); showChart();
+});
+
+renderWatch();
+
+// ---------- 보유 종목 ----------
+let holds = load('holds', []);
+const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
+
+function renderHolds() {
+  const box = document.getElementById('hold-list');
+  let buy = 0, value = 0;
+  if (!holds.length) {
+    box.innerHTML = '<p class="hint">아직 보유 종목이 없어요. 아래에서 추가해 보세요.</p>';
+  } else {
+    box.innerHTML = '';
+    holds.forEach((h, i) => {
+      const cost = h.price * h.qty;
+      const now = h.now ? h.now * h.qty : cost;
+      buy += cost; value += now;
+      const pl = now - cost;
+      const rate = cost ? pl / cost * 100 : 0;
+      const cls = pl > 0 ? 'up' : pl < 0 ? 'down' : '';
+      const row = document.createElement('div');
+      row.className = 'hold';
+      row.innerHTML =
+        '<div class="hold-top"><b class="hn"></b>' +
+        '<span class="' + cls + '">' + (h.now ? (pl >= 0 ? '+' : '') + won(pl) + ' (' + rate.toFixed(2) + '%)' : '현재가를 넣어 주세요') + '</span></div>' +
+        '<div class="hold-sub">산 가격 ' + won(h.price) + ' × ' + h.qty + '주 = ' + won(cost) + '</div>' +
+        '<div class="hold-top" style="margin-top:8px">' +
+        '<span class="hold-sub" style="margin:0">현재가 <input class="now" type="number" min="0" step="any" placeholder="오늘 가격"></span>' +
+        '<button class="del" style="border:none;background:none;color:#8b95a1;cursor:pointer">✕ 삭제</button></div>';
+      row.querySelector('.hn').textContent = h.name;
+      const inp = row.querySelector('input.now');
+      if (h.now) inp.value = h.now;
+      inp.addEventListener('change', () => {
+        h.now = parseFloat(inp.value) || 0; save('holds', holds); renderHolds();
+      });
+      const del = row.querySelector('.del');
+      del.addEventListener('click', () => {
+        if (del.dataset.armed) { holds.splice(i, 1); save('holds', holds); renderHolds(); }
+        else { del.dataset.armed = '1'; del.textContent = '한 번 더 누르면 삭제'; del.style.color = '#f04452'; }
+      });
+      box.appendChild(row);
+    });
+  }
+  const pl = value - buy;
+  const rate = buy ? pl / buy * 100 : 0;
+  const t = document.getElementById('total-pl');
+  t.textContent = (pl > 0 ? '+' : '') + won(pl) + (buy ? ' (' + rate.toFixed(2) + '%)' : '');
+  t.className = 'big ' + (pl > 0 ? 'up' : pl < 0 ? 'down' : '');
+  document.getElementById('total-detail').textContent = '매수금액 ' + won(buy) + ' · 평가금액 ' + won(value);
+}
+
+document.getElementById('hold-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = document.getElementById('h-name').value.trim();
+  const price = parseFloat(document.getElementById('h-price').value);
+  const qty = parseFloat(document.getElementById('h-qty').value);
+  if (!name || !(price > 0) || !(qty > 0)) return;
+  holds.push({ name, price, qty, now: 0 });
+  save('holds', holds);
+  e.target.reset();
+  renderHolds();
+});
+
+renderHolds();
+</script>
+</body>
+</html>
