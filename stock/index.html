@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>나의 주식 노트</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffd43b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="주식노트">
 <style>
   :root {
     --accent: #ffd43b;
@@ -430,6 +437,11 @@ document.getElementById('hold-form').addEventListener('submit', e => {
 });
 
 renderHolds();
+
+// ---------- 앱 아이콘 설치 지원 ----------
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 </script>
 </body>
 </html>
