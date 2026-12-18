@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>아이비 영어 도서관 · 독서 노트</title>
 <meta name="theme-color" content="#5b57e6">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="아이비 도서관">
 <style>
   :root {
     --accent: #5b57e6;
@@ -78,8 +84,14 @@
   .rgrid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; text-align: center; }
   .rgrid > div { background: var(--accent-light); border-radius: 10px; padding: 10px 4px; }
   .rgrid .small { font-size: 0.75em; color: var(--sub); }
+  .cols { display: block; }
+  .scan-hint-desk { display: none; }
+  nav .keys { display: none; font-size: 0.78em; color: var(--sub); padding: 20px 22px; line-height: 1.7; }
   @media print {
     nav, header, .no-print, #student-list-view { display: none !important; }
+    .app { margin: 0 !important; }
+    .cols { display: block !important; }
+    #student-detail-view .col > *:not(#report-box) { display: none !important; }
     body { background: #fff; }
     .app { padding: 0; }
     .card { box-shadow: none; }
@@ -147,6 +159,34 @@
   }
   nav button .ico { display: block; font-size: 1.3em; margin-bottom: 2px; }
   nav button.on { color: var(--text); font-weight: bold; }
+  @media (min-width: 900px) {
+    body { font-size: 16px; }
+    nav {
+      top: 0; bottom: 0; left: 0; right: auto; width: 200px;
+      border-top: none; border-right: 1px solid var(--line); display: block; padding-top: 16px;
+    }
+    nav .inner { flex-direction: column; max-width: none; }
+    nav button {
+      flex: none; display: flex; align-items: center; gap: 10px; text-align: left;
+      padding: 14px 22px; font-size: 1em; border-radius: 0 999px 999px 0; margin-right: 12px;
+    }
+    nav button .ico { display: inline; margin: 0; font-size: 1.25em; }
+    nav button.on { background: var(--accent-light); color: var(--accent); }
+    nav button:hover { background: #f5f5ff; }
+    nav .keys { display: block; }
+    .app { max-width: none; margin-left: 200px; padding-bottom: 30px; }
+    header { padding: 18px 32px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    header h1 { margin: 0; }
+    header p { margin: 0 0 0 auto; font-size: 1em; }
+    section { padding: 20px 32px; max-width: 1300px; }
+    .stats { grid-template-columns: repeat(4, 1fr); }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+    .col > h2:first-child, .col > .desk-first { margin-top: 8px; }
+    #tab-loan .cols { grid-template-columns: 5fr 6fr; }
+    .scan-input { font-size: 1.3em; padding: 16px; }
+    .scan-hint-desk { display: block; }
+    .result { font-size: 1.1em; }
+  }
 </style>
 </head>
 <body>
@@ -169,6 +209,7 @@
       <div class="card"><div class="num" id="s-month">0</div><div class="label">이번 달 읽은 책</div></div>
       <div class="card"><div class="num" id="s-avg">-</div><div class="label">평균 퀴즈 점수</div></div>
     </div>
+    <div class="cols"><div class="col">
     <div id="late-box"></div>
     <div id="sr-due"></div>
     <h2><span class="tag">아이비 방식</span>이렇게 진행해요</h2>
@@ -178,15 +219,19 @@
       <div><span class="num-circle">3</span><b>매일 15분 읽고 반납 + AR 퀴즈</b> · 반납할 때 점수 적기</div>
       <div><span class="num-circle">4</span><b>3개월마다 재진단</b> · 때가 되면 여기에 알려 드려요</div>
     </div>
-    <h2>최근 독서 기록</h2>
+    </div><div class="col">
+    <h2 class="desk-first">최근 독서 기록</h2>
     <div class="card" id="recent"></div>
+    </div></div>
   </section>
 
   <!-- 학생 목록 / 학생 한 명 -->
   <section id="tab-students">
     <div id="student-list-view">
       <h2>학생 목록</h2>
+      <div class="cols"><div class="col">
       <div class="card" id="student-list"></div>
+      </div><div class="col">
       <div class="card">
         <div style="font-weight:bold; margin-bottom:8px">학생 추가</div>
         <form class="add" id="student-form">
@@ -200,9 +245,11 @@
         </form>
         <p class="hint">ZPD는 STAR 시험 결과에 나오는 "이 학생에게 알맞은 책 레벨 범위"예요. 모르면 비워 두셔도 돼요.</p>
       </div>
+      </div></div>
     </div>
     <div id="student-detail-view" style="display:none">
       <button class="back" id="back-btn">‹ 학생 목록으로</button>
+      <div class="cols"><div class="col">
       <div class="card" id="student-detail"></div>
       <h2><span class="tag">SR</span>레벨 진단 기록</h2>
       <div class="card">
@@ -216,7 +263,8 @@
         </form>
         <p class="hint">GE는 "미국 몇 학년 수준"이라는 뜻이에요 (3.4 = 미국 3학년 4개월째 수준). 진단을 저장하면 학생의 ZPD가 새 값으로 바뀌고, 3개월 뒤 재진단 날짜를 알려 드려요.</p>
       </div>
-      <h2><span class="tag">학부모님께</span>월간 리포트</h2>
+      </div><div class="col">
+      <h2 class="desk-first"><span class="tag">학부모님께</span>월간 리포트</h2>
       <div class="card no-print">
         <form class="add" id="report-form">
           <input id="report-month" type="month" required>
@@ -226,11 +274,13 @@
       <div class="card report" id="report-box" style="display:none"></div>
       <h2>읽은 책</h2>
       <div class="card" id="student-books"></div>
+      </div></div>
     </div>
   </section>
 
   <!-- 대출 · 반납 -->
   <section id="tab-loan">
+    <div class="cols"><div class="col">
     <h2><span class="tag">바코드</span>빌려주기 · 반납</h2>
     <div class="card">
       <div class="step"><span class="num-circle">1</span>빌려 갈 학생 고르기</div>
@@ -253,6 +303,7 @@
         • 바코드 스캐너는 키보드처럼 글자를 넣어 줘서, 위 칸을 한 번 누른 뒤 찍으면 돼요.
       </p>
     </div>
+    </div><div class="col">
     <h2>지금 빌려간 책</h2>
     <div class="card" id="loan-list"></div>
     <details class="card">
@@ -275,16 +326,19 @@
       </p>
       </div>
     </details>
+    </div></div>
   </section>
 
   <!-- 책 목록 -->
   <section id="tab-library">
     <h2>도서관 책 목록</h2>
+    <div class="cols"><div class="col">
     <div class="card">
       <input id="lib-search" class="search" placeholder="🔍 제목이나 바코드로 찾기">
       <div class="small" id="lib-count" style="font-size:0.8em; color:var(--sub); margin:2px 4px"></div>
       <div id="lib-list"></div>
     </div>
+    </div><div class="col">
     <div class="card" id="lib-add-card">
       <div style="font-weight:bold; margin-bottom:8px">책 한 권 등록</div>
       <form class="add" id="lib-form">
@@ -312,11 +366,13 @@
       </form>
       <p class="hint">빌려준 날부터 며칠 안에 반납하는지 정해요. 처음 값은 7일이에요.</p>
     </div>
+    </div></div>
   </section>
 
   <!-- 백업 -->
   <section id="tab-backup">
     <div class="notice">🔒 이 기록은 <b>지금 쓰는 컴퓨터(인터넷 창)에만</b> 저장돼요. 깃허브에는 올라가지 않아서 다른 사람은 볼 수 없어요. 대신 인터넷 기록을 지우거나 다른 컴퓨터로 옮기면 안 보이니, 가끔 아래에서 백업 파일을 받아 두세요.</div>
+    <div class="cols"><div class="col">
     <div class="card">
       <div style="font-weight:bold; margin-bottom:8px">엑셀로 보기</div>
       <button class="btn" id="csv-btn">독서 기록 받기</button>
@@ -325,6 +381,7 @@
       <button class="btn" id="loan-csv-btn" style="margin-top:6px">대출 기록 받기</button>
       <p class="hint">엑셀 파일(CSV)로 받아요. 받은 파일은 엑셀이나 구글 스프레드시트에서 바로 열려요.</p>
     </div>
+    </div><div class="col">
     <div class="card">
       <div style="font-weight:bold; margin-bottom:8px">백업과 되살리기</div>
       <button class="btn" id="backup-btn">백업 파일 받기</button>
@@ -333,6 +390,12 @@
       <div class="msg" id="backup-msg"></div>
       <p class="hint">되살리기를 하면 지금 화면의 기록이 백업 파일 내용으로 바뀌어요.</p>
     </div>
+    <div class="card" id="install-card">
+      <div style="font-weight:bold; margin-bottom:8px">🖥️ 바탕화면 아이콘 만들기</div>
+      <button class="btn orange" id="install-btn" type="button" style="display:none">바탕화면에 앱으로 설치</button>
+      <p class="hint" id="install-hint">크롬이나 엣지 주소창 오른쪽 끝의 <b>설치 아이콘(⊕ 또는 컴퓨터 모양)</b>을 누르면 바탕화면과 시작 메뉴에 "아이비 도서관" 아이콘이 생겨요. 휴대폰은 브라우저 메뉴에서 "홈 화면에 추가"를 누르세요.</p>
+    </div>
+    </div></div>
   </section>
 </div>
 
@@ -342,6 +405,7 @@
   <button data-tab="library"><span class="ico">📚</span>책 목록</button>
   <button data-tab="students"><span class="ico">👧</span>학생</button>
   <button data-tab="backup"><span class="ico">💾</span>백업</button>
+  <div class="keys">⌨️ 단축키<br>F1 홈 · F2 대출·반납<br>F3 책 목록 · F4 학생<br><br>대출·반납 화면에서는 어디를 보고 있든 바코드를 찍으면 바로 처리돼요.</div>
 </div></nav>
 
 <script>
@@ -1054,6 +1118,47 @@ document.getElementById('restore-file').addEventListener('change', e => {
   };
   r.readAsText(f);
 });
+
+// ---------- 데스크탑: 단축키와 바코드 스캐너 ----------
+const KEYTABS = { F1: 'home', F2: 'loan', F3: 'library', F4: 'students' };
+let scanBuf = '', scanTime = 0;
+document.addEventListener('keydown', e => {
+  if (KEYTABS[e.key]) {
+    e.preventDefault();
+    if (KEYTABS[e.key] === 'students') showList();
+    showTab(KEYTABS[e.key]); return;
+  }
+  // 대출·반납 화면에서 입력칸 밖에 있을 때 스캐너가 넣는 글자를 모아서 처리
+  if (!document.getElementById('tab-loan').classList.contains('active')) return;
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  const now = Date.now();
+  if (now - scanTime > 100) scanBuf = '';
+  scanTime = now;
+  if (e.key === 'Enter') {
+    if (scanBuf.length >= 3) { e.preventDefault(); handleCode(scanBuf); }
+    scanBuf = '';
+  } else if (e.key.length === 1) {
+    scanBuf += e.key;
+  }
+});
+// 바탕화면 앱 설치
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); installEvt = e;
+  document.getElementById('install-btn').style.display = '';
+});
+document.getElementById('install-btn').addEventListener('click', async () => {
+  if (!installEvt) return;
+  installEvt.prompt();
+  await installEvt.userChoice;
+  installEvt = null;
+  document.getElementById('install-btn').style.display = 'none';
+});
+if (window.matchMedia('(display-mode: standalone)').matches)
+  document.getElementById('install-hint').textContent = '✓ 지금 앱으로 설치해서 쓰고 계세요.';
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
 function renderAll() {
   renderStudents(); renderHome(); renderLoans(); renderLib();
