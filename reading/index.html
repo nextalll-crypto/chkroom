@@ -87,6 +87,12 @@
   .cols { display: block; }
   .scan-hint-desk { display: none; }
   nav .keys { display: none; font-size: 0.78em; color: var(--sub); padding: 20px 22px; line-height: 1.7; }
+  #login { position: fixed; inset: 0; z-index: 50; background: var(--accent); display: grid; place-items: center; padding: 20px; }
+  #login .box { background: #fff; border-radius: 18px; padding: 28px 24px; width: 100%; max-width: 380px; box-shadow: 0 20px 50px #0003; }
+  #login h2 { margin: 0 0 4px; }
+  #login input { width: 100%; font-size: 16px; padding: 12px; border: 1px solid #d5d8de; border-radius: 10px; margin-top: 10px; }
+  #login .btn { width: 100%; margin-top: 14px; min-height: 48px; font-size: 1em; }
+  #cloud-bar { font-size: 0.8em; color: var(--sub); margin-top: 4px; }
   @media print {
     nav, header, .no-print, #student-list-view { display: none !important; }
     .app { margin: 0 !important; }
@@ -190,6 +196,16 @@
 </style>
 </head>
 <body>
+<div id="login" style="display:none">
+  <form class="box" id="login-form">
+    <h2>아이비 영어 도서관</h2>
+    <p class="hint" style="margin:0">자람 학원관리에서 쓰는 이메일과 비밀번호로 로그인하세요.</p>
+    <input id="login-email" type="email" autocomplete="username" placeholder="이메일" required>
+    <input id="login-pw" type="password" autocomplete="current-password" placeholder="비밀번호" required>
+    <button class="btn" type="submit">로그인</button>
+    <div class="msg" id="login-msg"></div>
+  </form>
+</div>
 <div class="app">
   <header>
     <div class="brand">
@@ -199,6 +215,7 @@
     </div>
     <h1>아이비 영어 도서관 · AR · SR 독서 노트</h1>
     <p id="today"></p>
+    <p id="cloud-bar">저장소 연결 중…</p>
   </header>
 
   <!-- 홈: 한눈에 보기 -->
@@ -244,6 +261,12 @@
           <button class="btn" type="submit">추가</button>
         </form>
         <p class="hint">ZPD는 STAR 시험 결과에 나오는 "이 학생에게 알맞은 책 레벨 범위"예요. 모르면 비워 두셔도 돼요.</p>
+      </div>
+      <div class="card">
+        <div style="font-weight:bold; margin-bottom:8px">자람에서 학생 불러오기</div>
+        <button class="btn orange" id="import-btn" type="button">재원생 명단 불러오기</button>
+        <div class="msg" id="import-msg"></div>
+        <p class="hint">자람 학원관리에 있는 재원생 중 아직 여기 없는 학생만 더해요. 이미 있는 학생은 그대로 둬요.</p>
       </div>
       </div></div>
     </div>
@@ -371,7 +394,12 @@
 
   <!-- 백업 -->
   <section id="tab-backup">
-    <div class="notice">🔒 이 기록은 <b>지금 쓰는 컴퓨터(인터넷 창)에만</b> 저장돼요. 깃허브에는 올라가지 않아서 다른 사람은 볼 수 없어요. 대신 인터넷 기록을 지우거나 다른 컴퓨터로 옮기면 안 보이니, 가끔 아래에서 백업 파일을 받아 두세요.</div>
+    <div class="notice">🔒 이 기록은 <b>자람 학원관리 서버(Supabase)</b>에 학원별로 저장돼요. 자람에 로그인한 우리 학원 선생님·직원만 볼 수 있고, 깃허브에는 올라가지 않아요. 어느 컴퓨터에서 열어도 같은 기록이 보여요. 그래도 한 달에 한 번쯤 백업 파일을 받아 두시면 더 안전해요.</div>
+    <div class="card">
+      <div style="font-weight:bold; margin-bottom:8px">로그인</div>
+      <div class="msg" id="cloud-status">연결 중…</div>
+      <button class="btn gray" id="logout-btn" type="button" style="margin-top:8px">로그아웃</button>
+    </div>
     <div class="cols"><div class="col">
     <div class="card">
       <div style="font-weight:bold; margin-bottom:8px">엑셀로 보기</div>
@@ -408,8 +436,9 @@
   <div class="keys">⌨️ 단축키<br>F1 홈 · F2 대출·반납<br>F3 책 목록 · F4 학생<br><br>대출·반납 화면에서는 어디를 보고 있든 바코드를 찍으면 바로 처리돼요.</div>
 </div></nav>
 
+<script src="supabase.min.js"></script>
 <script>
-// ---------- 저장 (이 브라우저에만) ----------
+// ---------- 저장 (이 브라우저 + 자람 서버) ----------
 function load(key, fallback) {
   try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
   catch (e) { return fallback; }
@@ -424,6 +453,7 @@ function save() {
     localStorage.setItem('rd-loans', JSON.stringify(loans));
     localStorage.setItem('rd-settings', JSON.stringify(settings));
   } catch (e) {}
+  cloudQueue();
 }
 let students = load('rd-students', []);
 let books = load('rd-books', []);
@@ -1159,6 +1189,103 @@ document.getElementById('install-btn').addEventListener('click', async () => {
 if (window.matchMedia('(display-mode: standalone)').matches)
   document.getElementById('install-hint').textContent = '✓ 지금 앱으로 설치해서 쓰고 계세요.';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// ---------- 자람 서버(Supabase)와 맞추기 ----------
+const SB_URL = 'https://gmbxbitfntosagbqglif.supabase.co';
+const SB_KEY = 'sb_publishable_KS2gHpTPMGZE8m8OvrrkXA_EOLnHyJo';
+const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+const CLOUD_KEYS = ['students', 'books', 'srs', 'comments', 'lib', 'loans', 'settings'];
+const getVar = k => ({ students, books, srs, comments, lib, loans, settings })[k];
+function setVar(k, v) {
+  if (k === 'students') students = v; else if (k === 'books') books = v; else if (k === 'srs') srs = v;
+  else if (k === 'comments') comments = v; else if (k === 'lib') lib = v; else if (k === 'loans') loans = v;
+  else if (k === 'settings') { settings = v; document.getElementById('loan-days').value = settings.loanDays; }
+}
+let cloudReady = false, cloudTimer = null, cloudBusy = false;
+const cloudSent = {};
+function cloudMsg(t, bad) {
+  document.getElementById('cloud-bar').textContent = t;
+  const m = document.getElementById('cloud-status'); m.className = bad ? 'msg bad' : 'msg'; m.textContent = t;
+}
+function cloudQueue() { if (!cloudReady) return; clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudPush, 700); }
+async function cloudPush() {
+  if (!cloudReady) return;
+  if (cloudBusy) { cloudQueue(); return; }
+  cloudBusy = true;
+  const rows = [];
+  for (const k of CLOUD_KEYS) { const j = JSON.stringify(getVar(k)); if (cloudSent[k] !== j) rows.push({ key: k, data: getVar(k), _j: j }); }
+  if (rows.length) {
+    const { error } = await sb.from('library_state').upsert(rows.map(r => ({ key: r.key, data: r.data })), { onConflict: 'academy_id,key' });
+    if (error) cloudMsg('☁️ 서버에 저장하지 못했어요. 이 컴퓨터에는 남아 있어요. 인터넷을 확인해 주세요.', true);
+    else { rows.forEach(r => cloudSent[r.key] = r._j); cloudMsg('☁️ 자람 서버에 저장됨 · ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })); }
+  }
+  cloudBusy = false;
+}
+async function cloudPull() {
+  const { data, error } = await sb.from('library_state').select('key,data');
+  if (error) throw error;
+  let changed = false;
+  data.forEach(r => {
+    if (!CLOUD_KEYS.includes(r.key)) return;
+    const j = JSON.stringify(r.data), mine = JSON.stringify(getVar(r.key));
+    if (j === mine) { cloudSent[r.key] = j; return; }
+    if (cloudReady && cloudSent[r.key] !== undefined && cloudSent[r.key] !== mine) return; // 여기서 고친 게 아직 안 올라감
+    setVar(r.key, r.data); cloudSent[r.key] = j; changed = true;
+  });
+  if (changed) {
+    try { CLOUD_KEYS.forEach(k => localStorage.setItem('rd-' + k, JSON.stringify(getVar(k)))); } catch (e) {}
+    const a = document.activeElement;
+    if (!(a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.id !== 'scan-input')))) renderAll();
+  }
+  return data.length;
+}
+async function cloudStart() {
+  document.getElementById('login').style.display = 'none';
+  try {
+    const n = await cloudPull();
+    cloudReady = true;
+    cloudMsg('☁️ 자람 서버에 연결됨 · 고치는 내용은 바로 저장돼요');
+    if (!n || CLOUD_KEYS.some(k => cloudSent[k] !== JSON.stringify(getVar(k)))) cloudPush();
+  } catch (e) {
+    cloudMsg('☁️ 자람 서버에 연결하지 못했어요. 지금은 이 컴퓨터에만 저장돼요.', true);
+  }
+}
+if (sb) {
+  sb.auth.getSession().then(({ data }) => {
+    if (data.session) cloudStart();
+    else { document.getElementById('login').style.display = ''; document.getElementById('login-email').focus(); }
+  });
+  document.getElementById('login-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const m = document.getElementById('login-msg'); m.className = 'msg'; m.textContent = '로그인 중…';
+    const { error } = await sb.auth.signInWithPassword({ email: document.getElementById('login-email').value.trim(), password: document.getElementById('login-pw').value });
+    if (error) { m.className = 'msg bad'; m.textContent = '이메일이나 비밀번호가 맞지 않아요.'; return; }
+    document.getElementById('login-pw').value = '';
+    cloudStart();
+  });
+  document.getElementById('logout-btn').addEventListener('click', async () => {
+    await sb.auth.signOut(); cloudReady = false; location.reload();
+  });
+  // 다른 컴퓨터에서 고친 내용을 1분마다, 그리고 창으로 돌아올 때 가져오기
+  setInterval(() => { if (cloudReady) cloudPull().catch(() => {}); }, 60000);
+  window.addEventListener('focus', () => { if (cloudReady) cloudPull().catch(() => {}); });
+  document.getElementById('import-btn').addEventListener('click', async () => {
+    const m = document.getElementById('import-msg');
+    if (!cloudReady) { m.className = 'msg bad'; m.textContent = '먼저 로그인해 주세요.'; return; }
+    const { data, error } = await sb.from('students').select('id,name,grade,en_name').eq('status', '재원').order('name');
+    if (error) { m.className = 'msg bad'; m.textContent = '학생 명단을 불러오지 못했어요.'; return; }
+    let added = 0;
+    data.forEach(r => {
+      if (students.some(s => s.zid === r.id || s.name === r.name)) return;
+      students.push({ id: newId(), zid: r.id, name: r.name, no: '', cls: r.grade || '', zpdLow: '', zpdHigh: '', goal: '' });
+      added++;
+    });
+    if (added) { save(); renderAll(); }
+    m.className = 'msg'; m.textContent = '✓ 재원생 ' + data.length + '명 중 ' + added + '명을 새로 더했어요.';
+  });
+} else {
+  cloudMsg('☁️ 서버 연결 프로그램을 불러오지 못해서 이 컴퓨터에만 저장해요.', true);
+}
 
 function renderAll() {
   renderStudents(); renderHome(); renderLoans(); renderLib();
