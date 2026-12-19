@@ -93,6 +93,49 @@
   #login input { width: 100%; font-size: 16px; padding: 12px; border: 1px solid #d5d8de; border-radius: 10px; margin-top: 10px; }
   #login .btn { width: 100%; margin-top: 14px; min-height: 48px; font-size: 1em; }
   #cloud-bar { font-size: 0.8em; color: var(--sub); margin-top: 4px; }
+  /* 홈 꾸미기 */
+  .hero {
+    position: relative; overflow: hidden; border-radius: 20px; padding: 22px 22px 20px; margin-bottom: 14px; color: #fff;
+    background: linear-gradient(120deg, #5b57e6 0%, #7b5cf0 55%, #f59f00 140%);
+    box-shadow: 0 8px 24px #5b57e633;
+  }
+  .hero::after { content: "📚"; position: absolute; right: 14px; bottom: -14px; font-size: 6em; opacity: 0.22; transform: rotate(-12deg); }
+  .hero .hello { font-size: 1.35em; font-weight: 800; }
+  .hero .hello b { color: #ffd43b; }
+  .hero .quote { margin-top: 8px; font-size: 0.92em; opacity: 0.95; font-style: italic; }
+  .hero .quote small { display: block; font-style: normal; opacity: 0.8; margin-top: 2px; }
+  .hero-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; position: relative; z-index: 1; }
+  .hero-btns button {
+    border: none; border-radius: 12px; padding: 11px 14px; font-weight: 800; font-size: 0.95em; cursor: pointer;
+    background: #fff; color: var(--accent); box-shadow: 0 2px 6px #0002;
+  }
+  .hero-btns button.go { background: var(--orange); color: #fff; }
+  .hero-btns button small { font-weight: normal; opacity: 0.7; margin-left: 4px; }
+  .stats .card { position: relative; border-top: 5px solid var(--accent); }
+  .stats .card .ico { font-size: 1.6em; display: block; margin-bottom: 2px; }
+  .stats .card.c2 { border-top-color: var(--bad); }
+  .stats .card.c3 { border-top-color: var(--orange); }
+  .stats .card.c4 { border-top-color: #2fb37a; }
+  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .steps > div { border-radius: 16px; padding: 14px; font-size: 0.86em; line-height: 1.5; background: #fff; border: 2px solid var(--accent-light); }
+  .steps > div:nth-child(even) { border-color: #ffe8b0; background: #fffdf6; }
+  .steps .em { font-size: 1.7em; display: block; }
+  .steps b { display: block; font-size: 1.08em; margin: 2px 0; color: var(--accent); }
+  .steps > div:nth-child(even) b { color: #c27400; }
+  /* 학생 찾기 */
+  .find-box { position: relative; }
+  .find-box input { width: 100%; padding: 12px; font-size: 1em; border: 2px solid var(--accent); border-radius: 12px; }
+  .find-box input:focus { outline: none; box-shadow: 0 0 0 4px var(--accent-light); }
+  .find-list { margin-top: 6px; }
+  .find-list button {
+    display: block; width: 100%; text-align: left; border: none; background: var(--accent-light); color: var(--text);
+    padding: 10px 12px; border-radius: 10px; margin-bottom: 4px; cursor: pointer; font-size: 0.95em;
+  }
+  .find-list button:hover, .find-list button:focus { background: #dedcfd; outline: none; }
+  .find-list button small { color: var(--sub); margin-left: 6px; }
+  .chosen { display: flex; align-items: center; gap: 8px; background: var(--orange-light); border: 2px solid #f5c842;
+    border-radius: 12px; padding: 10px 12px; font-weight: bold; margin-bottom: 6px; }
+  .chosen button { margin-left: auto; border: none; background: #fff; border-radius: 8px; padding: 6px 10px; cursor: pointer; }
   @media print {
     nav, header, .no-print, #student-list-view { display: none !important; }
     .app { margin: 0 !important; }
@@ -186,6 +229,8 @@
     header p { margin: 0 0 0 auto; font-size: 1em; }
     section { padding: 20px 32px; max-width: 1300px; }
     .stats { grid-template-columns: repeat(4, 1fr); }
+    .hero { padding: 26px 30px; }
+    .hero .hello { font-size: 1.6em; }
     .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
     .col > h2:first-child, .col > .desk-first { margin-top: 8px; }
     #tab-loan .cols { grid-template-columns: 5fr 6fr; }
@@ -220,21 +265,30 @@
 
   <!-- 홈: 한눈에 보기 -->
   <section id="tab-home" class="active">
+    <div class="hero">
+      <div class="hello" id="hero-hello">오늘도 <b>책 읽는 아이비</b>예요!</div>
+      <div class="quote" id="hero-quote"></div>
+      <div class="hero-btns">
+        <button class="go" data-go="loan">📖 대출·반납<small>F2</small></button>
+        <button data-go="library">📚 책 찾기<small>F3</small></button>
+        <button data-go="students">👧 학생 찾기<small>F4</small></button>
+      </div>
+    </div>
     <div class="stats">
-      <div class="card"><div class="num" id="s-out">0</div><div class="label">지금 빌려간 책</div></div>
-      <div class="card"><div class="num" id="s-late">0</div><div class="label">반납일 지난 책</div></div>
-      <div class="card"><div class="num" id="s-month">0</div><div class="label">이번 달 읽은 책</div></div>
-      <div class="card"><div class="num" id="s-avg">-</div><div class="label">평균 퀴즈 점수</div></div>
+      <div class="card c1"><span class="ico">📖</span><div class="num" id="s-out">0</div><div class="label">지금 빌려간 책</div></div>
+      <div class="card c2"><span class="ico">⏰</span><div class="num" id="s-late">0</div><div class="label">반납일 지난 책</div></div>
+      <div class="card c3"><span class="ico">⭐</span><div class="num" id="s-month">0</div><div class="label">이번 달 읽은 책</div></div>
+      <div class="card c4"><span class="ico">🏆</span><div class="num" id="s-avg">-</div><div class="label">평균 퀴즈 점수</div></div>
     </div>
     <div class="cols"><div class="col">
     <div id="late-box"></div>
     <div id="sr-due"></div>
     <h2><span class="tag">아이비 방식</span>이렇게 진행해요</h2>
-    <div class="card" style="font-size:0.9em; line-height:1.9">
-      <div><span class="num-circle">1</span><b>SR 레벨 진단</b> · 학생 화면에서 진단 결과 적기</div>
-      <div><span class="num-circle">2</span><b>맞춤 책 빌려 가기</b> · ZPD 범위 안의 책을 바코드로 대출</div>
-      <div><span class="num-circle">3</span><b>매일 15분 읽고 반납 + AR 퀴즈</b> · 반납할 때 점수 적기</div>
-      <div><span class="num-circle">4</span><b>3개월마다 재진단</b> · 때가 되면 여기에 알려 드려요</div>
+    <div class="steps">
+      <div><span class="em">🔍</span><b>1. SR 레벨 진단</b>학생 화면에서 진단 결과 적기</div>
+      <div><span class="em">📗</span><b>2. 맞춤 책 빌려 가기</b>ZPD 범위 안의 책을 바코드로 대출</div>
+      <div><span class="em">⏱️</span><b>3. 매일 15분 + AR 퀴즈</b>반납할 때 퀴즈 점수 적기</div>
+      <div><span class="em">📅</span><b>4. 3개월마다 재진단</b>때가 되면 홈에 알려 드려요</div>
     </div>
     </div><div class="col">
     <h2 class="desk-first">최근 독서 기록</h2>
@@ -247,7 +301,11 @@
     <div id="student-list-view">
       <h2>학생 목록</h2>
       <div class="cols"><div class="col">
-      <div class="card" id="student-list"></div>
+      <div class="card">
+        <div class="find-box"><input id="st-find" placeholder="🔍 학생 이름을 넣으면 나와요 (예: 김하)" autocomplete="off"></div>
+        <p class="hint" id="st-find-hint"></p>
+        <div id="student-list"></div>
+      </div>
       </div><div class="col">
       <div class="card">
         <div style="font-weight:bold; margin-bottom:8px">학생 추가</div>
@@ -307,7 +365,8 @@
     <h2><span class="tag">바코드</span>빌려주기 · 반납</h2>
     <div class="card">
       <div class="step"><span class="num-circle">1</span>빌려 갈 학생 고르기</div>
-      <select id="loan-student" class="search"></select>
+      <select id="loan-student" class="search" style="display:none"></select>
+      <div class="find-box" data-picker="loan-student"></div>
       <div class="step" style="margin-top:10px"><span class="num-circle">2</span>책 바코드 찍기</div>
       <form id="scan-form" style="display:flex; gap:6px">
         <input id="scan-input" class="scan-input" placeholder="여기를 누르고 바코드를 찍으세요" autocomplete="off" inputmode="numeric">
@@ -333,7 +392,8 @@
       <summary>✏️ 도서관 책이 아닌 책의 퀴즈 점수 적기</summary>
       <div style="margin-top:10px">
       <form class="add" id="book-form">
-        <select id="b-student" class="wide" required></select>
+        <select id="b-student" class="wide" style="display:none"></select>
+        <div class="find-box wide" data-picker="b-student" style="flex-basis:100%"></div>
         <input id="b-title" class="wide" placeholder="책 제목" required>
         <input id="b-level" type="number" step="0.1" min="0" placeholder="책 레벨 (BL, 예: 3.2)">
         <input id="b-points" type="number" step="0.1" min="0" placeholder="AR 포인트 (예: 1.0)">
@@ -502,6 +562,32 @@ document.getElementById('today').textContent =
   d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
 document.getElementById('b-date').value = todayStr();
 
+// ---------- 홈 빠른 단추와 오늘의 한마디 ----------
+const QUOTES = [
+  ['The more that you read, the more things you will know.', '많이 읽을수록 더 많이 알게 돼요. — Dr. Seuss'],
+  ['A book is a dream that you hold in your hand.', '책은 손에 쥔 꿈이에요. — Neil Gaiman'],
+  ['Today a reader, tomorrow a leader.', '오늘의 독서가가 내일의 리더예요.'],
+  ['Reading is to the mind what exercise is to the body.', '독서는 마음의 운동이에요.'],
+  ['Once you learn to read, you will be forever free.', '읽을 줄 알면 언제나 자유로워요. — Frederick Douglass'],
+  ['There is no friend as loyal as a book.', '책만큼 좋은 친구는 없어요. — Hemingway'],
+  ['Read 15 minutes a day, every day!', '하루 15분, 매일 읽어요!']
+];
+(() => {
+  const q = QUOTES[Math.floor(Date.now() / 86400000) % QUOTES.length];
+  const box = document.getElementById('hero-quote');
+  box.textContent = '“' + q[0] + '”';
+  box.appendChild(el('small', null, q[1]));
+  const h = new Date().getHours();
+  document.getElementById('hero-hello').innerHTML = (h < 12 ? '좋은 아침이에요! ' : h < 18 ? '안녕하세요! ' : '오늘도 수고 많으셨어요! ') + '오늘도 <b>책 읽는 아이비</b> 📖';
+})();
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+  const t = b.dataset.go;
+  if (t === 'students') showList();
+  showTab(t);
+  if (t === 'students') document.getElementById('st-find').focus();
+  if (t === 'library') document.getElementById('lib-search').focus();
+}));
+
 // ---------- 탭 ----------
 function showTab(name) {
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
@@ -589,8 +675,10 @@ function renderHome() {
     return { st, text: left < 0 ? '재진단 날짜가 ' + (-left) + '일 지났어요 (' + next + ')' : left === 0 ? '오늘이 재진단 날이에요' : left + '일 뒤 재진단 (' + next + ')', order: left };
   }).filter(Boolean).sort((a, b) => a.order - b.order);
   if (dueList.length) {
-    const c = el('div', 'card alert');
-    c.appendChild(el('div', 'main', '📅 SR 진단할 때가 된 학생'));
+    const c = el('details', 'card alert');
+    const sum = el('summary', null, '📅 SR 진단할 때가 된 학생 ' + dueList.length + '명 ');
+    sum.appendChild(el('span', 'small', '(눌러서 명단 보기)'));
+    c.appendChild(sum);
     dueList.forEach(x => {
       const row = el('div', 'row click');
       row.append(el('div', 'main', x.st.name), el('div', 'small', x.text));
@@ -611,8 +699,12 @@ let currentStudent = null;
 function renderStudents() {
   const box = document.getElementById('student-list');
   box.innerHTML = '';
-  if (!students.length) box.appendChild(el('p', 'hint', '아직 학생이 없어요. 아래에서 추가해 보세요.'));
-  students.forEach(s => {
+  const q = document.getElementById('st-find').value.trim();
+  const hits = q ? students.filter(s => matchStudent(s, q)) : [];
+  document.getElementById('st-find-hint').textContent = !students.length ? '아직 학생이 없어요. 옆에서 추가하거나 "재원생 명단 불러오기"를 누르세요.'
+    : !q ? '학생 ' + students.length + '명이 있어요. 이름 한 글자만 넣어도 찾아 줘요.'
+    : hits.length ? hits.length + '명 찾았어요.' : '"' + q + '" 학생이 없어요.';
+  hits.slice(0, 30).forEach(s => {
     const mine = books.filter(b => b.studentId === s.id);
     const monthPts = mine.filter(b => (b.date || '').startsWith(thisMonth())).reduce((t, b) => t + earned(b), 0);
     const a = avgScore(mine);
@@ -636,7 +728,7 @@ function renderStudents() {
     row.addEventListener('click', () => showDetail(s.id));
     box.appendChild(row);
   });
-  // 학생 고르기 목록 (대출 칸, 퀴즈만 적기 칸)
+  // 학생 고르기 목록 (대출 칸, 퀴즈만 적기 칸) - 화면에는 안 보이고 찾기 칸이 대신 고름
   ['b-student', 'loan-student'].forEach(sid => {
     const sel = document.getElementById(sid);
     const keep = sel.value;
@@ -648,8 +740,54 @@ function renderStudents() {
       const o = el('option', null, s.name + (s.cls ? ' (' + s.cls + ')' : '')); o.value = s.id; sel.appendChild(o);
     });
     sel.value = keep;
+    drawPicker(sid);
   });
 }
+
+// ---------- 학생 찾기 칸 (전체 명단은 안 보이게) ----------
+function matchStudent(s, q) {
+  q = q.toLowerCase().replace(/\s/g, '');
+  return [s.name, s.cls, s.no].some(v => v && String(v).toLowerCase().replace(/\s/g, '').includes(q));
+}
+const PICK_HINT = { 'loan-student': '🔍 빌려 갈 학생 이름 찾기 (반납만 할 때는 비워 두세요)', 'b-student': '🔍 학생 이름 찾기' };
+function drawPicker(sid) {
+  const box = document.querySelector('[data-picker="' + sid + '"]');
+  if (!box) return;
+  const sel = document.getElementById(sid);
+  const st = students.find(x => x.id === sel.value);
+  box.innerHTML = '';
+  if (st) {
+    const c = el('div', 'chosen', '👧 ' + st.name + (st.cls ? ' (' + st.cls + ')' : ''));
+    const x = el('button', null, '다른 학생');
+    x.type = 'button';
+    x.addEventListener('click', () => { sel.value = ''; drawPicker(sid); box.querySelector('input').focus(); });
+    c.appendChild(x); box.appendChild(c);
+    return;
+  }
+  const inp = el('input'); inp.placeholder = PICK_HINT[sid]; inp.autocomplete = 'off';
+  const list = el('div', 'find-list');
+  const pick = s => {
+    sel.value = s.id; drawPicker(sid);
+    if (sid === 'loan-student') focusScan();
+  };
+  inp.addEventListener('input', () => {
+    list.innerHTML = '';
+    const q = inp.value.trim(); if (!q) return;
+    const hits = students.filter(s => matchStudent(s, q)).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+    if (!hits.length) { list.appendChild(el('p', 'hint', '찾는 학생이 없어요.')); return; }
+    hits.slice(0, 8).forEach(s => {
+      const b = el('button', null, s.name); b.type = 'button';
+      if (s.cls) b.appendChild(el('small', null, s.cls));
+      b.addEventListener('click', () => pick(s));
+      list.appendChild(b);
+    });
+  });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); const f = list.querySelector('button'); if (f) f.click(); }
+  });
+  box.append(inp, list);
+}
+document.getElementById('st-find').addEventListener('input', renderStudents);
 
 // ---------- 학생 한 명 자세히 ----------
 function showList() {
@@ -843,7 +981,7 @@ function handleCode(raw) {
   // 1) 학생 카드
   const st = students.find(x => x.no && normCode(x.no) === code);
   if (st) {
-    document.getElementById('loan-student').value = st.id;
+    document.getElementById('loan-student').value = st.id; drawPicker('loan-student');
     const out = activeLoans().filter(l => l.studentId === st.id).length;
     showResult('ok', ['👧 ' + st.name + ' 학생을 골랐어요.' + (out ? ' (지금 ' + out + '권 빌려가 있어요)' : ''), '이제 빌려 갈 책 바코드를 찍으세요.']);
     return focusScan();
@@ -1066,7 +1204,8 @@ document.getElementById('book-form').addEventListener('submit', e => {
   e.preventDefault();
   const studentId = document.getElementById('b-student').value;
   const title = document.getElementById('b-title').value.trim();
-  if (!studentId || !title) return;
+  if (!studentId) { alertMsg('book-form', '먼저 위 칸에서 학생 이름을 찾아 골라 주세요.'); return; }
+  if (!title) return;
   const b = { id: newId(), studentId, title, level: num('b-level'), points: num('b-points'),
     score: num('b-score'), date: document.getElementById('b-date').value || todayStr() };
   books.push(b); save();
