@@ -43,7 +43,7 @@
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
   }
-  function fmtL(x) { return x < 0 ? 'BR' : Math.round(x / 10) * 10 + 'L'; }
+  function fmtL(x) { return x <= 0 ? 'BR' : Math.round(x / 10) * 10 + 'L'; }
 
   /* ---------- 1. 시작 화면 ---------- */
   var grade = null;
@@ -148,7 +148,7 @@
     $('progressBar').style.width = '100%';
     show('loading');
     var est = engine.estimate();
-    var L = Math.max(0, Math.round(est.mean / 10) * 10);
+    var L = Math.round(est.mean / 10) * 10;
     var sd = Math.round(est.sd / 10) * 10;
     var cls = classFor(est.mean);
     var areas = {};
@@ -159,7 +159,7 @@
     var result = {
       name: state.name, grade: state.grade.label, date: new Date().toISOString(),
       minutes: Math.max(1, Math.round((Date.now() - state.startedAt) / 60000)),
-      lexile: L, low: Math.max(0, L - sd), high: L + sd, className: cls.name,
+      lexile: L, low: L - sd, high: L + sd, className: cls.name,
       correct: state.log.filter(function (r) { return r.correct; }).length, total: state.log.length,
       areas: areas, log: state.log
     };
@@ -173,9 +173,10 @@
     var d = new Date(r.date);
     $('rName').textContent = r.name + ' 학생';
     $('rMeta').textContent = r.grade + ' · ' + d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() + ' · 소요 ' + r.minutes + '분 · 맞힌 문제 ' + r.correct + '/' + r.total;
-    $('rRange').textContent = '범위 약 ' + fmtL(r.low) + ' ~ ' + fmtL(r.high);
+    $('rRange').textContent = r.high <= 0 ? '영어 읽기를 시작하는 단계 (BR = Beginning Reader)' : '범위 약 ' + fmtL(r.low) + ' ~ ' + fmtL(r.high);
     drawGauge(r.lexile);
-    countUp($('rLexile'), r.lexile);
+    if (r.lexile <= 0) $('rLexile').textContent = 'BR'; else countUp($('rLexile'), r.lexile);
+    $('rLexile').nextElementSibling.hidden = r.lexile <= 0;
 
     var card = $('classCard'); card.style.setProperty('--cls', cls.color);
     $('rClass').textContent = cls.name;
@@ -186,6 +187,7 @@
       var next = arr[i + 1];
       var range = (c.min < 0 ? '' : c.min + 'L') + (next ? '~' + (next.min - 10) + 'L' : '+');
       if (c.min < 0) range = '~' + (next.min - 10) + 'L';
+      if (c.min < 0 && next.min <= 0) range = 'BR';
       var div = document.createElement('div');
       div.className = 'rung' + (c === cls ? ' on' : '');
       div.style.setProperty('--c', c.color);
@@ -203,9 +205,9 @@
       setTimeout(function () { el.querySelector('i').style.width = Math.max(pct, 3) + '%'; }, 120);
     });
 
-    var lo = Math.max(0, r.lexile - 100), hi = r.lexile + 50;
+    var lo = r.lexile - 100, hi = r.lexile + 50;
     $('books').innerHTML =
-      '<div class="range">' + fmtL(lo) + ' ~ ' + fmtL(hi) + '</div>' +
+      '<div class="range">' + (hi <= 0 ? 'BR · 그림책' : fmtL(lo) + ' ~ ' + fmtL(hi)) + '</div>' +
       '<p>이 범위의 책이 “조금 도전되지만 혼자 읽을 수 있는” 수준이에요.</p>' +
       '<ul><li>모르는 단어가 한 쪽에 2~3개 이하면 딱 좋아요.</li><li>쉬운 책으로 많이, 꾸준히 읽는 것이 가장 효과가 좋아요.</li></ul>';
 
@@ -248,18 +250,18 @@
 
   function drawChart(log, finalL) {
     var W = Math.round(Math.min(720, Math.max(320, $('chart').clientWidth || 720))), H = W < 500 ? 220 : 240, pl = 46, pr = 16, pt = 16, pb = 34;
-    var maxL = 1100, minL = 0;
+    var maxL = 1100, minL = -150;
     var x = function (i) { return pl + (W - pl - pr) * (log.length === 1 ? 0 : i / (log.length - 1)); };
     var y = function (v) { return pt + (H - pt - pb) * (1 - (Math.min(Math.max(v, minL), maxL) - minL) / (maxL - minL)); };
     var g = '';
     for (var v = 0; v <= 1000; v += 200) {
       g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#eef2f7"/><text x="' + (pl - 8) + '" y="' + (y(v) + 4) + '" font-size="11" fill="#94a3b8" text-anchor="end">' + v + 'L</text>';
     }
-    g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(finalL) + '" y2="' + y(finalL) + '" stroke="#0f766e" stroke-dasharray="5 5" stroke-width="1.5"/><text x="' + (W - pr) + '" y="' + (y(finalL) - 6) + '" font-size="11" fill="#0f766e" text-anchor="end" font-weight="700">최종 ' + finalL + 'L</text>';
+    g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(finalL) + '" y2="' + y(finalL) + '" stroke="#0f766e" stroke-dasharray="5 5" stroke-width="1.5"/><text x="' + (W - pr) + '" y="' + (y(finalL) - 6) + '" font-size="11" fill="#0f766e" text-anchor="end" font-weight="700">최종 ' + fmtL(finalL) + '</text>';
     var path = log.map(function (r, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(r.L).toFixed(1); }).join(' ');
     g += '<path d="' + path + '" fill="none" stroke="#cbd5e1" stroke-width="2.5" stroke-linejoin="round"/>';
     log.forEach(function (r, i) {
-      g += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(r.L).toFixed(1) + '" r="6.5" fill="' + (r.correct ? '#10b981' : '#ef4444') + '" stroke="#fff" stroke-width="2"><title>' + (i + 1) + '번 ' + TYPE[r.type] + ' ' + r.L + 'L ' + (r.correct ? '정답' : '오답') + '</title></circle>';
+      g += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(r.L).toFixed(1) + '" r="6.5" fill="' + (r.correct ? '#10b981' : '#ef4444') + '" stroke="#fff" stroke-width="2"><title>' + (i + 1) + '번 ' + TYPE[r.type] + ' ' + fmtL(r.L) + ' ' + (r.correct ? '정답' : '오답') + '</title></circle>';
       if (i % (W < 500 ? 3 : 2) === 0 || i === log.length - 1) g += '<text x="' + x(i).toFixed(1) + '" y="' + (H - 12) + '" font-size="11" fill="#94a3b8" text-anchor="middle">' + (i + 1) + '</text>';
     });
     $('chart').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="문제 난이도 변화 그래프">' + g + '</svg>' +
@@ -279,7 +281,7 @@
     var a = r.areas, f = function (t) { var x = a[t] || { right: 0, total: 0 }; return x.right + '/' + x.total; };
     var text = '[' + C.academyName + ' ' + C.testName + ']\n' +
       '이름: ' + r.name + ' (' + r.grade + ')\n' +
-      '예상 읽기 수준: 약 ' + r.lexile + 'L (범위 ' + fmtL(r.low) + '~' + fmtL(r.high) + ', 참고용)\n' +
+      '예상 읽기 수준: 약 ' + fmtL(r.lexile) + ' (범위 ' + fmtL(r.low) + '~' + fmtL(r.high) + ', 참고용)\n' +
       '추천 반: ' + r.className + '\n' +
       '영역: 단어 ' + f('V') + ' · 문법 ' + f('G') + ' · 읽기 ' + f('R') + ' (총 ' + r.correct + '/' + r.total + ')';
     (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(

@@ -120,7 +120,7 @@ main{max-width:1080px;margin:0 auto;padding:8px 24px 40px}
 .class-name{font-size:40px;font-weight:900;color:var(--cls,#10b981);line-height:1.1}
 .class-en{font-weight:700;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;font-size:13px;margin-top:4px}
 .class-desc{color:var(--ink-2);margin:12px 0 18px}
-.ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ladder{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .rung{border-radius:12px;padding:10px 6px;text-align:center;background:#f1f5f9;font-size:13px;font-weight:700;color:#94a3b8;position:relative}
 .rung small{display:block;font-weight:500;font-size:11px}
 .rung.on{color:#fff;background:var(--c);box-shadow:0 8px 18px -8px var(--c)}

@@ -47,7 +47,7 @@ IVY.createEngine = function (opts) {
     if (!cands.length) return null;
     cands.forEach(function (it) { it._d = Math.abs(it.L - m); });
     var best = Math.min.apply(null, cands.map(function (it) { return it._d; }));
-    var near = cands.filter(function (it) { return it._d <= best + 60; });
+    var near = cands.filter(function (it) { return it._d <= best + 40; });
     return near[Math.floor(Math.random() * near.length)];
   }
   return { reset: reset, update: update, estimate: estimate, pick: pick };

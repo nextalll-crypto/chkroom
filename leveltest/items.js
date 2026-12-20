@@ -8,6 +8,10 @@
 var IVY = window.IVY = window.IVY || {};
 
 IVY.passages = {
+  p00a: 'I see a red ball.',
+  p00b: 'I am Jin. I am six.',
+  p00c: 'The cat is on the bed. It is sleeping.',
+  p00d: 'I like milk. I do not like juice.',
   p01: 'I have a dog. His name is Max. Max is big and brown. He likes to run.',
   p02: 'This is Mina. She is nine. She likes red. She has a red hat.',
   p03: 'Today is Sunday. Tom and his dad go to the lake. They catch two fish. Tom is very happy.',
@@ -36,6 +40,12 @@ IVY.passages = {
 
 IVY.items = [
   /* ---------------- 단어 (V) ---------------- */
+  { id:'V00a', type:'V', L:-100, ask:'그림에 맞는 단어를 고르세요.', q:'🍎', opts:['apple','egg','bag','sun'] },
+  { id:'V00b', type:'V', L:-100, ask:'그림에 맞는 단어를 고르세요.', q:'🐶', opts:['dog','cat','pig','fish'] },
+  { id:'V00c', type:'V', L:-100, ask:'b(브) 소리로 시작하는 단어를 고르세요.', q:'b  ·  /b/', opts:['ball','cup','sun','hat'] },
+  { id:'V00d', type:'V', L:0,    ask:'그림에 맞는 단어를 고르세요.', q:'☀️', opts:['sun','moon','star','rain'] },
+  { id:'V00e', type:'V', L:0,    ask:'그림에 맞는 단어를 고르세요.', q:'🚌', opts:['bus','car','bike','boat'] },
+  { id:'V00f', type:'V', L:0,    ask:'빈칸에 알맞은 말을 고르세요.', q:'one, two, three, ____', opts:['four','six','ten','nine'] },
   { id:'V01', type:'V', L:100,  ask:'뜻에 맞는 영어 단어를 고르세요.', q:'고양이', opts:['cat','dog','cup','hat'] },
   { id:'V02', type:'V', L:100,  ask:'뜻에 맞는 영어 단어를 고르세요.', q:'빨간색', opts:['red','run','read','bed'] },
   { id:'V03', type:'V', L:100,  ask:'동물인 것을 고르세요.', q:'Which one is an animal?', opts:['rabbit','pencil','chair','window'] },
@@ -68,6 +78,10 @@ IVY.items = [
   { id:'V30', type:'V', L:1000, ask:'빈칸에 알맞은 말을 고르세요.', q:'Scientists remain ____ about the claim until more tests are done.', opts:['skeptical','generous','punctual','fragile'] },
 
   /* ---------------- 문법 (G) ---------------- */
+  { id:'G00a', type:'G', L:-100, ask:'알파벳 순서가 맞는 것을 고르세요.', q:'ABC 순서', opts:['A B C D','A C B D','B A C D','A B D C'] },
+  { id:'G00b', type:'G', L:-100, ask:'소문자 d 의 대문자를 고르세요.', q:'d → ?', opts:['D','B','P','Q'] },
+  { id:'G00c', type:'G', L:0,    ask:'빈칸에 알맞은 말을 고르세요.', q:'I ____ Mina.', opts:['am','is','are','be'] },
+  { id:'G00d', type:'G', L:0,    ask:'빈칸에 알맞은 말을 고르세요.', q:'It is ____ cat.', opts:['a','an','two','some'] },
   { id:'G01', type:'G', L:100,  ask:'빈칸에 알맞은 말을 고르세요.', q:'I ____ a student.', opts:['am','is','are','be'] },
   { id:'G02', type:'G', L:100,  ask:'빈칸에 알맞은 말을 고르세요.', q:'This is ____ apple.', opts:['an','a','two','these'] },
   { id:'G03', type:'G', L:100,  ask:'빈칸에 알맞은 말을 고르세요.', q:'They ____ my friends.', opts:['are','is','am','be'] },
@@ -104,6 +118,10 @@ IVY.items = [
   { id:'G34', type:'G', L:1000, ask:'빈칸에 알맞은 말을 고르세요.', q:'Hardly ____ the door when the phone rang.', opts:['had I opened','I had opened','did I opened','I opened'] },
 
   /* ---------------- 읽기 (R) ---------------- */
+  { id:'R00a', type:'R', L:-100, p:'p00a', q:'What color is the ball?', opts:['red','blue','green','yellow'] },
+  { id:'R00b', type:'R', L:-100, p:'p00b', q:'How old is Jin?', opts:['six','seven','five','eight'] },
+  { id:'R00c', type:'R', L:0,    p:'p00c', q:'Where is the cat?', opts:['on the bed','under the desk','in the box','on the chair'] },
+  { id:'R00d', type:'R', L:0,    p:'p00d', q:'What does the writer like?', opts:['milk','juice','water','tea'] },
   { id:'R01', type:'R', L:100,  p:'p01', q:'What color is Max?', opts:['brown','black','white','yellow'] },
   { id:'R02', type:'R', L:100,  p:'p02', q:'How old is Mina?', opts:['nine','eight','ten','six'] },
   { id:'R03', type:'R', L:200,  p:'p03', q:'Where do Tom and his dad go?', opts:['to the lake','to school','to the zoo','to the store'] },
