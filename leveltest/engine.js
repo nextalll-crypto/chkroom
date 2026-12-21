@@ -23,7 +23,7 @@ IVY.Engine = (function () {
   }
 
   function startDomain(s, C, level) {
-    s.cur = { d: s.order[s.di], level: level, n: 0, firstWrong: false, sc: 0, sw: 0, l1w: 0, early: false };
+    s.cur = { d: s.order[s.di], level: level, start: level, n: 0, firstWrong: false, sc: 0, sw: 0, l1w: 0, early: false };
   }
 
   function total(s) { return s.order.reduce(function (a, d) { return a + s.counts[d]; }, 0); }
@@ -63,7 +63,7 @@ IVY.Engine = (function () {
 
     if (correct) {
       cur.sw = 0; cur.l1w = 0;
-      if (R.fastStart && !cur.firstWrong) cur.level = clamp(cur.level + 1, 1, 5);
+      if (R.fastStart && !cur.firstWrong && cur.level - (cur.start || cur.level) < (R.fastStartMax == null ? 9 : R.fastStartMax)) cur.level = clamp(cur.level + 1, 1, 5);
       else if (++cur.sc >= R.upAfter) { cur.level = clamp(cur.level + 1, 1, 5); cur.sc = 0; }
     } else {
       cur.firstWrong = true; cur.sc = 0;
@@ -84,7 +84,8 @@ IVY.Engine = (function () {
       if (s.di >= s.order.length) { s.done = true; s.cur = null; s.finishedAt = Date.now(); }
       else {
         var lo = Math.max(1, s.startLevel - R.maxGapFromGrade), hi = Math.min(5, s.startLevel + R.maxGapFromGrade);
-        startDomain(s, C, clamp(cur.level, lo, hi));
+        var nl = R.nextDomainStart === 'grade' ? s.startLevel : R.nextDomainStart === 'mid' ? Math.floor((cur.level + s.startLevel) / 2) : cur.level;
+        startDomain(s, C, clamp(nl, lo, hi));
       }
     }
     return { correct: correct, done: s.done };

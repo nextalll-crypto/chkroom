@@ -48,9 +48,11 @@ IVY.config = {
 
   /* 난이도가 바뀌는 규칙 (기획서 3.1) */
   rules: {
-    fastStart: true,        // 영역마다 첫 오답 전까지는 맞힐 때마다 한 단계 위로
+    fastStart: false,       // (끔, 2026-12-21) 켜면 첫 오답 전까지 맞힐 때마다 한 단계 위로 → 너무 빨리 어려워져서 끔
+    fastStartMax: 1,        // 빠른 시작을 켤 때 올라갈 수 있는 최대 단계
     upAfter: 2,             // 2번 연속 맞히면 한 단계 위로
     downAfter: 2,           // 2번 연속 틀리면 한 단계 아래로
+    nextDomainStart: 'mid', // 다음 영역은 '앞 영역 끝 난이도'와 '학년 기본값'의 중간(내림)에서 시작
     maxGapFromGrade: 2,     // 다음 영역 시작 난이도는 학년 기본값에서 2단계까지만 벗어남
     earlyExitWrongAtL1: 4,  // L1에서 4번 연속 틀리면 그 영역 일찍 끝내기
     lastN: 4                // 점수는 마지막 4문항의 난이도로 계산
