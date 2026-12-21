@@ -78,10 +78,16 @@
       </div>
 
       <div class="block" id="roleBlock">
+        <div class="resume" id="resumeBox" hidden>
+          <span data-icon="clock"></span>
+          <div><b id="resumeTitle">풀던 시험이 있어요</b><small id="resumeSub"></small></div>
+          <button type="button" class="btn primary" id="resumeBtn">이어서 풀기</button>
+          <button type="button" class="link-btn" id="resumeDrop">처음부터</button>
+        </div>
         <div class="block-head">
           <small>STEP 1</small>
           <h2>응시 유형을 선택하세요</h2>
-          <p>원생은 학생 번호로, 처음 오신 분은 체험 응시로 시작합니다.</p>
+          <p>아이비 원생은 학생 번호로, 다른 학원·처음 오신 학생은 체험 응시로 시작합니다.</p>
         </div>
         <div class="role-grid">
           <button type="button" class="role-card" id="roleMember">
@@ -97,8 +103,8 @@
           </button>
           <button type="button" class="role-card alt" id="roleTrial">
             <span class="role-icon" data-icon="trial"></span>
-            <span class="role-kicker">TRIAL · 상담용</span>
-            <span class="role-title">체험 응시</span>
+            <span class="role-kicker">외부 학생 · 상담용</span>
+            <span class="role-title">처음 오셨나요? 체험 응시</span>
             <ul class="role-list">
               <li data-icon="check">이름 · 학년 · 보호자 연락처만 입력</li>
               <li data-icon="check">학년에 맞춰 20~40분</li>
@@ -143,10 +149,14 @@
       <form class="card form-card" id="memberForm" autocomplete="off">
         <div class="form-icon" data-icon="student"></div>
         <h2>아이비 원생 시작하기</h2>
-        <p class="form-sub">선생님께 받은 학생 번호를 넣어 주세요.</p>
+        <p class="form-sub">선생님께 받은 학생 번호와 비밀번호를 넣어 주세요.</p>
         <label class="field">
           <span>학생 번호</span>
           <input id="memberNo" class="big-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="예) 20241234" maxlength="12">
+        </label>
+        <label class="field">
+          <span>비밀번호 (숫자 4자리)</span>
+          <input id="memberPin" class="big-input pin" type="password" inputmode="numeric" pattern="[0-9]*" placeholder="••••" maxlength="4" autocomplete="off">
         </label>
         <div class="field">
           <span>학년 <small class="soft">학생 명단이 연결되면 자동으로 채워져요</small></span>
@@ -180,15 +190,20 @@
         <div class="consent">
           <label class="check">
             <input type="checkbox" id="trialConsent">
-            <span><b>[필수]</b> 개인정보 수집·이용에 동의합니다.</span>
+            <span><b>[필수]</b> 보호자로서 자녀의 개인정보 수집·이용에 동의합니다.</span>
+          </label>
+          <p class="guardian-note">만 14세 미만 학생은 <b>보호자가 직접</b> 확인하고 체크해 주세요.</p>
+          <label class="field mini-field">
+            <span>동의하신 보호자 성함</span>
+            <input id="trialGuardian" type="text" placeholder="예) 김보호" maxlength="20">
           </label>
           <details>
             <summary>자세히 보기</summary>
             <ul>
-              <li><b>모으는 것</b>: 학생 이름, 학년, 보호자 연락처, 시험 결과</li>
-              <li><b>쓰는 곳</b>: 레벨테스트 결과 안내와 수업 상담</li>
+              <li><b>모으는 것</b>: 학생 이름, 학년, 보호자 연락처, 시험 기록</li>
+              <li><b>쓰는 곳</b>: 반 배정과 수업 상담</li>
               <li><b>보관 기간</b>: 상담 후 <span class="tbd">[기간을 정하면 넣습니다]</span> 동안 보관하고, 등록하지 않으면 지웁니다.</li>
-              <li>동의하지 않을 수 있지만, 그러면 체험 시험을 볼 수 없어요.</li>
+              <li>동의하지 않을 권리가 있습니다. 다만 동의하지 않으면 체험 시험을 볼 수 없어요.</li>
             </ul>
           </details>
         </div>
@@ -213,75 +228,114 @@
           <li><span data-icon="think"></span><div><b>모르는 문제가 나와도 괜찮아요.</b><br>가장 알맞아 보이는 답을 골라요. 문제가 쉬워지기도 해요.</div></li>
           <li><span data-icon="solo"></span><div><b>사전이나 다른 사람의 도움 없이 혼자 풀어요.</b><br>그래야 나에게 꼭 맞는 반을 찾을 수 있어요.</div></li>
         </ol>
-        <button class="btn primary big" id="soundGoBtn"><span data-icon="sound"></span>소리 확인하고 시작하기</button>
+        <button class="btn primary big" id="soundGoBtn"><span data-icon="sound"></span>소리 확인하러 가기</button>
       </div>
     </section>
 
-    <!-- 2. 시험 화면 -->
+    <!-- 2. 소리 확인 -->
+    <section class="screen" id="sound" hidden>
+      <ol class="stepper"><li class="done"><i>✓</i><span>응시자 확인</span></li><li class="done"><i>✓</i><span>시험 안내</span></li><li class="on"><i>3</i><span>소리 확인</span></li><li class=""><i>4</i><span>진단</span></li><li class=""><i>5</i><span>결과</span></li></ol>
+      <div class="card sound-card">
+        <div class="sound-icon" id="soundIcon"><span data-icon="sound"></span><i></i><i></i></div>
+        <h2>소리가 잘 들리나요?</h2>
+        <p class="form-sub">듣기 문제를 풀기 전에 소리를 확인해요. 아래 버튼을 눌러 보세요.<br>이어폰이나 헤드폰을 끼면 더 잘 들려요.</p>
+        <button type="button" class="btn listen-btn big-listen" id="soundTest"><span data-icon="sound"></span>소리 들어 보기</button>
+        <div class="sound-ask" id="soundAsk" hidden>
+          <button type="button" class="btn primary big" id="soundOk">잘 들려요! 시험 시작하기 <span data-icon="arrow"></span></button>
+          <button type="button" class="btn ghost" id="soundNo">안 들려요</button>
+        </div>
+        <div class="sound-help" id="soundHelp" hidden>
+          <b>이렇게 해 보세요</b>
+          <ol>
+            <li>기기의 소리 크기(볼륨)를 올려 주세요.</li>
+            <li>아이패드는 옆쪽 무음 스위치나 제어 센터의 무음 모드를 꺼 주세요.</li>
+            <li>이어폰이 제대로 꽂혀 있는지 확인해 주세요.</li>
+            <li>그래도 안 되면 크롬이나 사파리 같은 다른 인터넷 창으로 열어 주세요.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 시험 화면 -->
     <section class="screen" id="test" hidden>
+      <div class="test-top">
+        <div class="dtabs" id="dtabs"></div>
+        <button type="button" class="timer" id="timerBtn" title="시간 보이기/숨기기"><span data-icon="clock"></span><b id="timerText">0:00</b><small id="timerHint"></small></button>
+      </div>
       <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
       <div class="q-wrap" id="qWrap">
         <article class="passage card" id="passage" hidden>
-          <div class="passage-label">📖 Read the passage</div>
+          <div class="passage-label"><span data-icon="reading"></span>Read the passage</div>
           <div class="passage-text" id="passageText"></div>
         </article>
         <article class="card question" id="questionCard">
           <div class="q-head">
-            <span class="chip" id="qChip">단어</span>
-            <span class="q-num" id="qNum">Question 1</span>
+            <span class="chip" id="qChip">어휘</span>
+            <span class="q-num" id="qNum">QUESTION 1</span>
           </div>
           <p class="q-ask" id="qAsk"></p>
+          <div class="listen-box" id="listenBox" hidden>
+            <button type="button" class="btn listen-btn" id="listenBtn"><span data-icon="sound"></span><span id="listenLabel">듣기</span></button>
+            <span class="plays" id="playsLeft">남은 횟수 2/2</span>
+            <span class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
           <h2 class="q-text" id="qText"></h2>
           <div class="options" id="options" role="radiogroup"></div>
           <div class="q-foot">
             <span class="kbd-hint">키보드 1~4 로 고르고 Enter 로 넘어가요</span>
-            <button class="btn primary" id="nextBtn" disabled>다음 문제 <span aria-hidden="true">→</span></button>
+            <button class="btn primary" id="nextBtn" disabled>다음 문제 <span data-icon="arrow"></span></button>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- 3. 채점 중 -->
+    <!-- 4. 채점 중 -->
     <section class="screen center" id="loading" hidden>
       <div class="loader"><span></span><span></span><span></span></div>
       <p class="loading-text">결과를 분석하고 있어요…</p>
     </section>
 
-    <!-- 4. 결과 화면 -->
+    <!-- 5. 결과 리포트 -->
     <section class="screen" id="result" hidden>
+      <ol class="stepper"><li class="done"><i>✓</i><span>응시자 확인</span></li><li class="done"><i>✓</i><span>시험 안내</span></li><li class="done"><i>✓</i><span>소리 확인</span></li><li class="done"><i>✓</i><span>진단</span></li><li class="on done-all"><i>✓</i><span>결과</span></li></ol>
       <div class="report" id="report">
         <div class="report-head card">
-          <div class="who">
+          <div class="rh-left">
+            <small>IVY ENGLISH DIAGNOSTIC REPORT</small>
             <div class="who-name" id="rName"></div>
             <div class="who-meta" id="rMeta"></div>
           </div>
-          <div class="report-title">영어 레벨테스트 결과표</div>
+          <div class="rh-right"><span class="mark">IVY</span><span>아이비어학원<br><small>영어 진단 리포트</small></span></div>
         </div>
 
-        <div class="result-main">
-          <div class="card gauge-card">
-            <div class="card-label">예상 읽기 수준 <small>(참고용)</small></div>
-            <svg class="gauge" viewBox="-14 -8 248 138" id="gauge"></svg>
-            <div class="gauge-value"><span id="rLexile">0</span><small>L</small></div>
-            <div class="gauge-range" id="rRange"></div>
+        <div class="card summary">
+          <div class="sum-gauge">
+            <svg viewBox="0 0 160 160" id="totalRing"></svg>
+            <div class="sum-val"><b id="rTotal">0</b><span>종합 지수 / 100</span></div>
           </div>
-          <div class="card class-card" id="classCard">
+          <div class="sum-main">
             <div class="card-label">추천 반</div>
             <div class="class-name" id="rClass"></div>
             <div class="class-en" id="rClassEn"></div>
-            <p class="class-desc" id="rClassDesc"></p>
+            <div class="sum-facts">
+              <div><small>예상 읽기 수준</small><b id="rL"></b><em id="rLBand"></em></div>
+              <div><small>AR 범위 (추정)</small><b id="rAR"></b></div>
+              <div><small>수업 중심</small><b id="rFocus" class="sm"></b></div>
+            </div>
             <div class="ladder" id="ladder"></div>
           </div>
         </div>
 
+        <div class="dom-grid" id="domGrid"></div>
+
         <div class="result-grid">
-          <div class="card">
-            <div class="card-label">영역별 결과</div>
-            <div class="areas" id="areas"></div>
+          <div class="card sw">
+            <div class="card-label">잘하는 점</div>
+            <div id="strengths"></div>
           </div>
-          <div class="card">
-            <div class="card-label">추천 책 수준</div>
-            <div class="books" id="books"></div>
+          <div class="card sw">
+            <div class="card-label">보완할 점 · 가정 학습 안내</div>
+            <div id="weaknesses"></div>
           </div>
         </div>
 
@@ -290,23 +344,37 @@
           <div class="chart" id="chart"></div>
         </div>
 
+        <div class="card books-card">
+          <div class="card-label">추천 도서 <small>AR <span id="rAR2"></span> 범위</small></div>
+          <div class="books-empty" id="books"></div>
+        </div>
+
         <details class="card detail">
           <summary>선생님용 · 문제별 자세히 보기</summary>
           <div class="table-wrap"><table id="detailTable"></table></div>
         </details>
 
-        <p class="disclaimer">※ ‘예상 읽기 수준(L)’은 아이비어학원이 문제마다 붙인 난이도 추정치로 계산한 참고 값입니다. Lexile®은 MetaMetrics사의 등록상표이며, 이 결과는 공식 렉사일 측정 점수가 아닙니다.</p>
+        <p class="disclaimer" id="disclaimer"></p>
       </div>
 
       <div class="actions no-print">
-        <button class="btn ghost" id="copyBtn">📋 결과 복사</button>
-        <button class="btn ghost" id="printBtn">🖨️ 인쇄 / PDF 저장</button>
+        <button class="btn ghost" id="copyBtn">결과 복사</button>
+        <button class="btn listen-btn" id="sheetBtn"><span data-icon="book"></span>학부모 결과지 (A4 인쇄·PDF)</button>
         <button class="btn primary" id="againBtn">처음으로</button>
       </div>
     </section>
   </main>
 
   <footer class="foot no-print">© 아이비어학원 · IVY English Level Test</footer>
+  <div class="sheet-modal" id="sheetModal" hidden>
+    <div class="sheet-bar">
+      <b>학부모 결과지 미리보기</b>
+      <label class="check sm"><input type="checkbox" id="sheetDetail"> 문제별 결과 쪽도 함께</label>
+      <button type="button" class="btn primary" id="sheetPrint">인쇄 / PDF 저장</button>
+      <button type="button" class="btn ghost" id="sheetClose">닫기</button>
+    </div>
+    <div class="sheet-scroll"><div id="sheetPages"></div></div>
+  </div>
   <div class="toast" id="toast" role="status"></div>
 
   <script src="icons.js"></script>
