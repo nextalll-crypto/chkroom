@@ -499,12 +499,12 @@ body.sheet-open{overflow:hidden}
 .s-facts{display:grid;gap:8px}
 .s-facts div{background:#f5f5fc;border-radius:10px;padding:8px 12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .s-facts small{display:block;font-size:10.5px;color:#7a7f9a;font-weight:700}.s-facts b{font-size:18px;font-weight:800}.s-facts em{font-style:normal;font-size:10.5px;color:#7a7f9a;margin-left:6px}
-.s-ladder{display:flex;align-items:center;justify-content:center;gap:4px;margin:8px 0 0}
+.s-ladder{display:flex;align-items:center;justify-content:center;gap:4px;margin:5px 0 0}
 .s-ladder span{flex:1;text-align:center;border-radius:8px;padding:5px 0;background:#f1f1f8;color:#a3a6bf;font-weight:800;font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .s-ladder span small{display:block;font-size:9.5px;font-weight:600}
 .s-ladder span.on{background:var(--c);color:#fff}
 .s-ladder i{color:#c4c2f3;font-style:normal;font-weight:800}
-.a4 h3{display:flex;align-items:center;gap:8px;font-size:14px;margin:11px 0 5px;font-weight:800}
+.a4 h3{display:flex;align-items:center;gap:8px;font-size:14px;margin:7px 0 4px;font-weight:800}
 .a4 h3 span{width:20px;height:20px;border-radius:6px;background:#5b56e8;color:#fff;font-size:11px;display:grid;place-items:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .a4 h3 small{font-weight:600;color:#7a7f9a;font-size:11px}
 .s-dom{width:100%;border-collapse:collapse;font-size:12px}
@@ -524,7 +524,7 @@ body.sheet-open{overflow:hidden}
 .s-home{background:#f5f5fc;border-radius:10px;padding:9px 12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.s-home p{margin:0}
 .s-books{border:1.5px dashed #d9d6fb;border-radius:10px;padding:10px 12px;color:#7a7f9a;font-size:12px}
 .s-memo{border:1px solid #e7e7f2;border-radius:10px;padding:2px 12px 8px}
-.s-memo i{display:block;height:22px;border-bottom:1px dashed #d6d6e6}
+.s-memo i{display:block;height:20px;border-bottom:1px dashed #d6d6e6}
 .s-foot{margin-top:auto;padding-top:8px;border-top:1px solid #e7e7f2;font-size:10.5px;color:#7a7f9a}
 .s-foot p{margin:2px 0}.s-addr{color:#4a4f6a}
 .s-chart svg{width:100%;height:auto}.s-chart .legend{font-size:11px}
@@ -566,3 +566,16 @@ body.sheet-open{overflow:hidden}
 .s-bk .c{color:#7a7f9a;flex:none}
 .s-bk .bk-easy{font-size:8.5px;padding:0 3px}
 .s-bk-note{margin:3px 0 0;font-size:9px;color:#7a7f9a}
+
+/* 학년 레벨 (유치·초1~6·중1~3·고1~3) */
+.sub-step{font-size:.5em;font-weight:800;vertical-align:middle;background:#f4f3ff;color:var(--brand);border-radius:999px;padding:3px 10px;margin-left:4px}
+.gl-label{font-size:13px;font-weight:800;color:var(--ink-2);margin:4px 0 6px}
+.gl-label small{font-weight:500;color:var(--muted);margin-left:6px}
+.gl-strip{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;margin-bottom:28px}
+.gl{text-align:center;font-size:11.5px;font-weight:800;padding:6px 0;border-radius:6px;background:#f1f5f9;color:#94a3b8;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.gl.e{background:#eef2ff}.gl.m{background:#ecfeff}.gl.h{background:#fdf2f8}
+.gl.out{opacity:.55}
+.gl.past{background:#c7d2fe;color:#4338ca}
+.gl.on{background:var(--brand);color:#fff;box-shadow:0 6px 14px -6px var(--brand)}
+@media (max-width:560px){.gl{font-size:9.5px;padding:5px 0}}
+.s-gl{margin:6px 0 0!important}.s-gl .gl{font-size:9.5px;padding:3px 0}

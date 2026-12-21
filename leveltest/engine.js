@@ -117,6 +117,9 @@ IVY.Engine = (function () {
         out.level = row;
         out.L = Math.round((row.L[0] + t * (row.L[1] - row.L[0])) / 10) * 10;
         if (row.arR) out.AR = Math.round((row.arR[0] + t * (row.arR[1] - row.arR[0])) * 10) / 10;
+        out.gradeEq = IVY.arGradeText(out.AR);
+        out.gl = IVY.arGradeLevel(out.AR);                     // 학년 레벨: 0=유치, 1~6=초1~6, 7~9=중1~3, 10~12=고1~3
+        out.glName = IVY.GRADE_LEVELS[out.gl];
         break;
       }
     }
@@ -125,6 +128,18 @@ IVY.Engine = (function () {
 
   return { create: create, next: next, answer: answer, score: score, total: total };
 })();
+
+/* AR(ATOS) 수치를 미국 학년으로 읽기: 2.4 = 미국 2학년 4개월째 수준 */
+IVY.arGradeText = function (ar) {
+  if (ar == null) return '';
+  if (ar < 1) return '미국 유치원~1학년 초 수준';
+  var g = Math.floor(ar), m = Math.round((ar - g) * 10);
+  return '미국 ' + g + '학년 ' + (m ? m + '개월' : '초') + ' 수준';
+};
+
+/* 학년 레벨 (AR 정수 부분 = 미국 학년): AR 1.x=초1, 2.x=초2 … 7.x=중1 … 12.x=고3 */
+IVY.GRADE_LEVELS = ['유치', '초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3'];
+IVY.arGradeLevel = function (ar) { return ar == null ? 0 : Math.max(0, Math.min(12, Math.floor(ar))); };
 
 /* 추천 도서 고르기 (기획서 v2.3 §6)
    - 학생 AR 범위 안의 학원 책에서, 학생 예상 AR에 가까운 책부터 최대 8권

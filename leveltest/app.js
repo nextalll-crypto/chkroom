@@ -356,9 +356,9 @@
     store(SAVE_KEY);
     store('ivyLT_seen_' + studentKey(who), S.answers.filter(function (a) { return a.id; }).map(function (a) { return a.id; }));
     var hist = load('ivyLT_history') || [];
-    hist.unshift({ who: who.kind === 'member' ? { kind: 'member', no: who.no } : { kind: 'trial', name: who.name }, grade: r.grade, date: r.date, total: sc.total, cls: sc.level.cls, L: sc.L });
+    hist.unshift({ who: who.kind === 'member' ? { kind: 'member', no: who.no } : { kind: 'trial', name: who.name }, grade: r.grade, date: r.date, total: sc.total, cls: sc.level.cls, gl: sc.glName, AR: sc.AR, L: sc.L });
     store('ivyLT_history', hist.slice(0, 200));
-    tellParent({ type: 'ivy-leveltest-result', result: { grade: r.grade, form: r.form, total: sc.total, className: sc.level.cls, L: sc.L, ar: sc.level.ar, domains: sc.domains } });
+    tellParent({ type: 'ivy-leveltest-result', result: { grade: r.grade, form: r.form, total: sc.total, className: sc.level.cls, gradeLevel: sc.glName, arEstimate: sc.AR, L: sc.L, ar: sc.level.ar, domains: sc.domains } });
     setTimeout(function () { renderResult(r); }, 1300);
   }
 
@@ -373,17 +373,18 @@
 
     drawRing(sc.total, lv.color);
     countUp($('rTotal'), sc.total);
-    $('rClass').textContent = lv.cls; $('rClass').style.color = lv.color;
+    $('rClass').innerHTML = esc(lv.cls) + ' <span class="sub-step">' + sc.glName + ' 레벨</span>'; $('rClass').style.color = lv.color;
     $('rClassEn').textContent = lv.en;
     $('rL').textContent = '약 ' + fmtL(sc.L);
     $('rLBand').textContent = '(' + lv.lLabel + ' 구간)';
-    $('rAR').textContent = lv.ar; $('rAR2').textContent = lv.ar;
+    $('rAR').textContent = '약 ' + sc.AR.toFixed(1); $('rARnote').textContent = sc.gradeEq + ' · 반 범위 ' + lv.ar; $('rAR2').textContent = lv.ar;
     $('rFocus').textContent = lv.focus;
     var ladder = '';
     C.levels.slice().reverse().forEach(function (x) {
-      ladder += '<div class="rung' + (x === lv ? ' on' : '') + '" style="--c:' + x.color + '">' + x.cls + '<small>' + x.min + '점~</small></div>';
+      ladder += '<div class="rung' + (x === lv ? ' on' : '') + '" style="--c:' + x.color + '">' + x.cls + '<small>AR ' + x.ar + '</small></div>';
     });
     $('ladder').innerHTML = ladder;
+    $('glStrip').innerHTML = glStrip(sc.gl);
 
     var dg = '';
     C.domains.forEach(function (dm) {
@@ -478,6 +479,13 @@
     if (!weak.length) weak = [sorted[sorted.length - 1]].filter(function (o) { return strong.indexOf(o) < 0; });
     return { list: list, strong: strong, weak: weak };
   }
+  /* 학년 레벨 줄: 유치 · 초1~6 · 중1~3 · 고1~3, 지금 레벨 칠하기. 시험이 잴 수 있는 곳은 초6까지 */
+  function glStrip(gl) {
+    return IVY.GRADE_LEVELS.map(function (n, i) {
+      var grp = i === 0 ? 'k' : i <= 6 ? 'e' : i <= 9 ? 'm' : 'h';
+      return '<span class="gl ' + grp + (i === gl ? ' on' : i < gl ? ' past' : '') + (i > 6 ? ' out' : '') + '">' + n + '</span>';
+    }).join('');
+  }
   function bookPicks(r) {
     if (!r.books) r.books = IVY.pickBooks(r.score, C, IVY.books || [], (r.who.no || r.who.name || '') + r.date, 8);
     return r.books;
@@ -489,7 +497,7 @@
       return '<ol class="s-bk">' + bk.list.map(function (b) {
         return '<li><span class="t">' + esc(b.title) + (b.below ? ' <em class="bk-easy">쉬운 책</em>' : '') + '</span>' +
           '<span class="a">' + b.atos.toFixed(1) + '</span><span class="q">' + (b.quiz ? 'Q ' + b.quiz : (b.ar ? 'AR' : '자체')) + '</span><span class="c">☐</span></li>';
-      }).join('') + '</ol><p class="s-bk-note">ATOS = 책 읽기 수준(AR 지수) · Q = 학원 AR 퀴즈 번호 · ☐ 읽은 책에 표시해 주세요.</p>';
+      }).join('') + '</ol>';
     }
     var rows = bk.list.map(function (b, i) {
       return '<tr><td class="n">' + (i + 1) + '</td><td class="t">' + esc(b.title) + (b.below ? ' <em class="bk-easy">한 단계 쉬운 책</em>' : '') + '</td>' +
@@ -523,9 +531,9 @@
       '<tr><th>응시일</th><td>' + dateStr + '</td><th>시험</th><td>' + C.forms[r.form].name + ' ' + r.answers.length + '문항</td><th>소요 시간</th><td>' + Math.max(1, Math.round(r.durationSec / 60)) + '분</td></tr></table>' +
 
       '<section class="s-sum"><div class="s-ring">' + ringSVG(sc.total, lv.color, 120) + '</div>' +
-      '<div class="s-cls"><small>추천 반</small><b style="color:' + lv.color + '">' + lv.cls + '</b><em>' + lv.en + '</em><p>수업 중심: ' + lv.focus + '</p></div>' +
-      '<div class="s-facts"><div><small>예상 읽기 수준</small><b>약 ' + fmtL(sc.L) + '</b><em>' + lv.lLabel + ' 구간</em></div><div><small>AR 범위 (추정)</small><b>' + lv.ar + '</b><em>책 고를 때 참고</em></div></div></section>' +
-      '<div class="s-ladder">' + C.levels.slice().reverse().map(function (x) { return '<span class="' + (x === lv ? 'on' : '') + '" style="--c:' + x.color + '">' + x.cls + '<small>' + x.min + '점~</small></span>'; }).join('<i>›</i>') + '</div>' +
+      '<div class="s-cls"><small>추천 반</small><b style="color:' + lv.color + '">' + lv.cls + ' <span class="sub-step">' + sc.glName + ' 레벨</span></b><em>' + lv.en + '</em><p>수업 중심: ' + lv.focus + '</p></div>' +
+      '<div class="s-facts"><div><small>예상 읽기 수준</small><b>약 ' + fmtL(sc.L) + '</b><em>' + lv.lLabel + ' 구간</em></div><div><small>AR 수준 (추정)</small><b>약 ' + sc.AR.toFixed(1) + '</b><em>' + sc.gradeEq + ' · 반 범위 ' + lv.ar + '</em></div></div></section>' +
+      '<div class="gl-strip s-gl">' + glStrip(sc.gl) + '</div><div class="s-ladder">' + C.levels.slice().reverse().map(function (x) { return '<span class="' + (x === lv ? 'on' : '') + '" style="--c:' + x.color + '">' + x.cls + '<small>AR ' + x.ar + '</small></span>'; }).join('<i>›</i>') + '</div>' +
 
       '<h3><span>1</span>영역별 진단 결과</h3><table class="s-dom"><tr><th>영역</th><th>점수</th><th class="w">점수 막대</th><th>도달 난이도</th><th>맞힌 문항</th><th>평가</th></tr>' +
       an.list.map(function (o) {
@@ -544,9 +552,9 @@
 
       '<h3><span>4</span>가정 학습 안내</h3><div class="s-home"><p>' + lv.home + '</p></div>' +
 
-      '<h3><span>5</span>추천 도서 <small>AR ' + lv.ar + '</small></h3>' + (bookPicks(r).list.length ? bookListHTML(bookPicks(r), true) : '<div class="s-books">이 범위에 맞는 학원 책은 선생님이 직접 골라 드립니다.</div>') + '' +
+      '<h3><span>5</span>추천 도서 <small>AR ' + lv.ar + ' · 숫자 = 책 수준(ATOS) · Q = 학원 AR 퀴즈 번호 · 읽은 책은 ☐에 표시</small></h3>' + (bookPicks(r).list.length ? bookListHTML(bookPicks(r), true) : '<div class="s-books">이 범위에 맞는 학원 책은 선생님이 직접 골라 드립니다.</div>') + '' +
 
-      '<h3><span>6</span>선생님 의견</h3><div class="s-memo"><i></i><i></i></div>' +
+      '<h3><span>6</span>선생님 의견</h3><div class="s-memo"><i></i></div>' +
 
       '<footer class="s-foot"><p>※ ' + C.disclaimer + '</p><p>다음 진단은 ' + next.getFullYear() + '년 ' + (next.getMonth() + 1) + '월쯤(' + C.retestMonths + '개월 뒤) 다시 보시면 성장 정도를 비교할 수 있어요.</p>' +
       '<p class="s-addr"><b>' + A.name + '</b> · ' + A.tagline + ' · ' + A.address + '</p></footer></div>';
@@ -585,7 +593,7 @@
     var sc = r.score, w = r.who;
     var text = '[' + C.academyName + ' ' + C.testName + ']\n' +
       (w.kind === 'member' ? '학생 번호: ' + w.no : '이름: ' + w.name) + ' (' + r.grade + ', ' + C.forms[r.form].name + ')\n' +
-      '종합 지수: ' + Math.round(sc.total) + '점 → 추천 반: ' + sc.level.cls + '\n' +
+      '종합 지수: ' + Math.round(sc.total) + '점 → 추천 반: ' + sc.level.cls + ', 학년 레벨 ' + sc.glName + ' (AR 약 ' + sc.AR.toFixed(1) + ', ' + sc.gradeEq + ')\n' +
       '예상 읽기 수준: 약 ' + fmtL(sc.L) + ' · AR 범위: ' + sc.level.ar + ' (내부 참고용 추정치)\n' +
       '영역: ' + C.domains.map(function (dm) { return dm.name + ' ' + Math.round(sc.domains[dm.id].score); }).join(' · ');
     (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(
