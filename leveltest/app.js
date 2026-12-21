@@ -148,16 +148,24 @@
       var u = new SpeechSynthesisUtterance(ln.t);
       u.lang = 'en-US'; u.rate = rate || 0.9;
       var v = ln.who === 'B' ? vB : vA; if (v) u.voice = v;
-      if (ln.who === 'B' && vB === vA) u.pitch = 1.35;
       if (i === lines.length - 1) { u.onend = u.onerror = function () { done && done(); }; }
       speechSynthesis.speak(u);
     });
   }
+  /* 소리 파일(audio/문항번호.mp3)을 먼저 틀고, 파일이 없거나 안 열리면 기기 음성으로 읽기 */
+  var curAudio = null;
+  function playFile(src, fallback, done) {
+    var started = false, a = new Audio(src);
+    if (curAudio) { try { curAudio.pause(); } catch (e) {} }
+    curAudio = a;
+    a.onplaying = function () { started = true; };
+    a.onended = function () { done && done(); };
+    a.onerror = function () { if (!started) fallback(); else done && done(); };
+    a.play().catch(function () { if (!started) fallback(); });
+  }
   function playAudio(item, done) {
-    if (item.audio) {
-      var a = new Audio(item.audio); a.onended = a.onerror = function () { done && done(); };
-      a.play().catch(function () { done && done(); });
-    } else speak(item.say, item.lv <= 2 ? 0.8 : 0.9, done);
+    var src = item.audio || ('audio/' + item.id + '.mp3');
+    playFile(src, function () { speak(item.say, item.lv <= 2 ? 0.85 : 0.92, done); }, done);
   }
 
   function openSound() {
@@ -166,9 +174,10 @@
   }
   $('soundTest').addEventListener('click', function () {
     var btn = this; btn.disabled = true; $('soundIcon').classList.add('on');
-    speak('Hello! Welcome to the IVY English test. Can you hear me?', 0.9, function () {
+    playFile('audio/hello.mp3', function () { speak('Hello! Welcome to the IVY English test. Can you hear me?', 0.92, afterHello); }, afterHello);
+    function afterHello() {
       btn.disabled = false; $('soundIcon').classList.remove('on'); $('soundAsk').hidden = false; sendHeight();
-    });
+    }
     setTimeout(function () { $('soundAsk').hidden = false; }, 4500);
   });
   $('soundNo').addEventListener('click', function () { $('soundHelp').hidden = false; sendHeight(); });
@@ -285,6 +294,7 @@
   function submit() {
     if (choice === null || !view) return;
     if ('speechSynthesis' in window) speechSynthesis.cancel();
+    if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; }
     var sec = Math.round((Date.now() - view.shownAt) / 1000);
     E.answer(S, C, view.item, view.opts[choice], { sec: sec, plays: view.plays });
     view = null;
