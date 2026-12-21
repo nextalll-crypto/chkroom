@@ -12,7 +12,8 @@ def num(x):
         return None
 
 def main(src, dst):
-    ws = openpyxl.load_workbook(src, read_only=True, data_only=True).active
+    wb = openpyxl.load_workbook(src, read_only=True, data_only=True)
+    ws = next((w for w in wb.worksheets if next(w.iter_rows(max_row=1, values_only=True))[0] == '종류'), wb.active)
     books, skipped = {}, 0
     for r in ws.iter_rows(min_row=2, values_only=True):
         kind, atos, title, _isbn, copies, quiz = (list(r) + [None] * 6)[:6]
