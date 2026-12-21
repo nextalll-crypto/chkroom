@@ -1,5 +1,5 @@
 // 앱처럼 설치되기 위한 서비스 워커 (기록은 다루지 않음, 화면 파일만 저장)
-const CACHE = 'ivy-library-v2';
+const CACHE = 'ivy-library-v4';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './zxing.min.js', './supabase.min.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
