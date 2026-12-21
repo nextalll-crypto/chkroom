@@ -26,6 +26,7 @@
   function show(id) {
     ['intro', 'member', 'trial', 'guide', 'test', 'loading', 'result'].forEach(function (s) { $(s).hidden = s !== id; });
     $('topProgress').hidden = id !== 'test';
+    $('topAdmin').hidden = id === 'test';
     window.scrollTo({ top: 0, behavior: 'smooth' });
     sendHeight();
   }
@@ -64,7 +65,9 @@
 
   $('roleMember').addEventListener('click', function () { show('member'); setTimeout(function () { $('memberNo').focus(); }, 300); });
   $('roleTrial').addEventListener('click', function () { show('trial'); setTimeout(function () { $('trialName').focus(); }, 300); });
-  $('adminBtn').addEventListener('click', function () { toast('선생님 관리 화면은 다음 단계에서 만들어요.'); });
+  $('topAdmin').addEventListener('click', function () { toast('선생님 관리 화면은 다음 단계에서 만들어요.'); });
+  $('heroStart').addEventListener('click', function () { $('roleBlock').scrollIntoView({ behavior: 'smooth' }); });
+  $('heroHow').addEventListener('click', function () { $('howBlock').scrollIntoView({ behavior: 'smooth' }); });
   document.querySelectorAll('[data-back]').forEach(function (b) {
     b.addEventListener('click', function () { show(b.getAttribute('data-back')); });
   });
@@ -102,12 +105,12 @@
     var g = who.grade, form = C.forms[g.form], total = 0;
     $('guideBack').onclick = function () { show(from); };
     $('guideHello').textContent = who.kind === 'member'
-      ? '🎒 학생 번호 ' + who.no + ' · ' + g.label
-      : '🌱 ' + who.name + ' 학생 · ' + g.label + ' · 체험 응시';
+      ? '학생 번호 ' + who.no + ' · ' + g.label
+      : who.name + ' 학생 · ' + g.label + ' · 체험 응시';
     var html = '';
     C.domains.forEach(function (d, i) {
       var n = form.counts[d.id]; total += n;
-      html += '<div class="ga" style="--c:' + d.color + '"><span class="ga-step">' + (i + 1) + '</span><span class="ga-icon">' + d.icon + '</span><b>' + d.name + '</b><small>' + n + '문항</small></div>';
+      html += '<div class="ga" style="--c:' + d.color + '"><span class="ga-step">' + (i + 1) + '</span><span class="ga-icon">' + IVY.icon(d.icon) + '</span><b>' + d.name + '</b><small>' + n + '문항</small></div>';
       if (i < C.domains.length - 1) html += '<span class="ga-arrow" aria-hidden="true">›</span>';
     });
     $('guideAreas').innerHTML = html;

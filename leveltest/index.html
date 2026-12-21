@@ -18,50 +18,130 @@
         <span class="mark">IVY</span>
         <span class="brand-name">아이비어학원 <small>영어 레벨테스트</small></span>
       </a>
-      <div class="top-progress" id="topProgress" hidden><span id="topCount">1 / 20</span></div>
+      <div class="top-right">
+        <button type="button" class="top-admin" id="topAdmin"><span data-icon="lock"></span>관리자</button>
+        <div class="top-progress" id="topProgress" hidden><span id="topCount">1 / 20</span></div>
+      </div>
     </div>
   </header>
 
   <main id="app">
-    <!-- 1-1. 시작 화면: 누가 시험을 보나요? -->
+    <!-- 1-1. 시작 화면 -->
     <section class="screen" id="intro">
-      <div class="welcome">
-        <span class="pill">적응형 영어 레벨테스트 · 초등 1학년 ~ 중학교 1학년</span>
-        <h1>나에게 딱 맞는<br><em>영어 수준</em>을 찾아요</h1>
-        <p class="lead">맞히면 문제가 조금씩 어려워지고, 틀리면 쉬워져요.<br>끝나면 영역별 결과와 알맞은 반, 읽을 책을 알려 드려요.</p>
-        <ul class="domains">
-          <li style="--c:#0ea5e9"><span>📚</span><b>어휘</b><small>Vocabulary</small></li>
-          <li style="--c:#f43f5e"><span>🎧</span><b>듣기</b><small>Listening</small></li>
-          <li style="--c:#8b5cf6"><span>🧩</span><b>문법</b><small>Grammar</small></li>
-          <li style="--c:#f59e0b"><span>📖</span><b>독해</b><small>Reading</small></li>
-        </ul>
+      <div class="hero-band">
+        <div class="hero-in">
+          <div class="hero-copy">
+            <span class="eyebrow-dark"><i></i>IVY ADAPTIVE ENGLISH DIAGNOSTIC</span>
+            <h1>아이비 영어<br><em>적응형 진단 평가</em></h1>
+            <p class="hero-lead">답에 따라 난이도가 실시간으로 바뀌는 적응형 시험으로<br class="br-pc"> 어휘 · 듣기 · 문법 · 독해 실력과 읽기 수준을 정밀하게 진단합니다.</p>
+            <div class="hero-cta">
+              <button type="button" class="btn primary big-cta" id="heroStart">진단 시작하기 <span data-icon="arrow"></span></button>
+              <button type="button" class="btn glass" id="heroHow">진단 과정 보기</button>
+            </div>
+            <ul class="hero-stats">
+              <li><b>4</b><span>영역 정밀 진단</span></li>
+              <li><b>실시간</b><span>적응형 출제</span></li>
+              <li><b>5단계</b><span>반 배정</span></li>
+              <li><b>AR</b><span>맞춤 도서 추천</span></li>
+            </ul>
+          </div>
+
+          <div class="hero-visual" aria-hidden="true">
+            <div class="mock">
+              <div class="mock-head">
+                <div><small>DIAGNOSTIC REPORT</small><b>영어 진단 리포트</b></div>
+                <span class="mock-tag">예시</span>
+              </div>
+              <div class="mock-who"><span class="mock-avatar">김</span><div><b>김아이비</b><small>초등 4학년 · 기본형 40문항</small></div></div>
+              <div class="mock-main">
+                <div class="mock-ring">
+                  <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" stroke="#eeedfb" stroke-width="12" fill="none"/><circle class="mock-arc" cx="60" cy="60" r="50" stroke="url(#mg)" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="190" transform="rotate(-90 60 60)"/><defs><linearGradient id="mg" x1="0" x2="1"><stop offset="0" stop-color="#ff9f1c"/><stop offset="1" stop-color="#5b56e8"/></linearGradient></defs></svg>
+                  <div class="mock-val"><b>420<small>L</small></b><span>읽기 수준</span></div>
+                </div>
+                <div class="mock-side">
+                  <div class="mock-badge">초급반 <small>Elementary</small></div>
+                  <div class="mock-ar">AR <b>2.4 ~ 3.1</b></div>
+                </div>
+              </div>
+              <div class="mock-bars">
+                <div style="--c:#0ea5e9;--w:78%"><span>어휘</span><i><em></em></i></div>
+                <div style="--c:#f43f5e;--w:64%"><span>듣기</span><i><em></em></i></div>
+                <div style="--c:#8b5cf6;--w:70%"><span>문법</span><i><em></em></i></div>
+                <div style="--c:#f59e0b;--w:58%"><span>독해</span><i><em></em></i></div>
+              </div>
+              <div class="mock-books"><span style="--c:#5b56e8"></span><span style="--c:#ff9f1c"></span><span style="--c:#0ea5e9"></span><span style="--c:#f43f5e"></span><span style="--c:#10b981"></span><small>추천 도서 7권</small></div>
+            </div>
+            <div class="float f1"><span class="dot ok"></span>정답! 다음 문제 난이도 <b>↑</b></div>
+            <div class="float f2"><span data-icon="chart"></span>영역별 강점 · 보완점 분석</div>
+          </div>
+        </div>
       </div>
 
-      <h2 class="who-q">누가 시험을 보나요?</h2>
-      <div class="role-grid">
-        <button type="button" class="role-card" id="roleMember">
-          <span class="role-icon" style="background:#ecfdf5">🎒</span>
-          <span class="role-title">아이비 원생</span>
-          <span class="role-desc">학생 번호로 시작해요.<br>지난 결과와 성장 기록이 이어져요.</span>
-          <span class="role-go">학생 번호로 시작 →</span>
-        </button>
-        <button type="button" class="role-card" id="roleTrial">
-          <span class="role-icon" style="background:#fef3c7">🌱</span>
-          <span class="role-title">체험 응시 <small>(상담용)</small></span>
-          <span class="role-desc">이름, 학년, 보호자 연락처만 넣으면<br>바로 시험을 볼 수 있어요.</span>
-          <span class="role-go">체험 시험 보기 →</span>
-        </button>
+      <div class="block" id="roleBlock">
+        <div class="block-head">
+          <small>STEP 1</small>
+          <h2>응시 유형을 선택하세요</h2>
+          <p>원생은 학생 번호로, 처음 오신 분은 체험 응시로 시작합니다.</p>
+        </div>
+        <div class="role-grid">
+          <button type="button" class="role-card" id="roleMember">
+            <span class="role-icon" data-icon="student"></span>
+            <span class="role-kicker">REGISTERED STUDENT</span>
+            <span class="role-title">아이비 원생</span>
+            <ul class="role-list">
+              <li data-icon="check">학생 번호로 바로 시작</li>
+              <li data-icon="check">지난 결과와 성장 기록 비교</li>
+              <li data-icon="check">학부모 리포트 자동 발급</li>
+            </ul>
+            <span class="role-go">학생 번호로 시작 <span data-icon="arrow"></span></span>
+          </button>
+          <button type="button" class="role-card alt" id="roleTrial">
+            <span class="role-icon" data-icon="trial"></span>
+            <span class="role-kicker">TRIAL · 상담용</span>
+            <span class="role-title">체험 응시</span>
+            <ul class="role-list">
+              <li data-icon="check">이름 · 학년 · 보호자 연락처만 입력</li>
+              <li data-icon="check">학년에 맞춰 20~40분</li>
+              <li data-icon="check">상담용 결과지 바로 확인</li>
+            </ul>
+            <span class="role-go">체험 응시 시작 <span data-icon="arrow"></span></span>
+          </button>
+        </div>
       </div>
-      <div class="admin-row">
-        <button type="button" class="link-btn" id="adminBtn">🔒 선생님 관리자 들어가기</button>
+
+      <div class="block" id="howBlock">
+        <div class="block-head">
+          <small>HOW IT WORKS</small>
+          <h2>진단은 이렇게 진행돼요</h2>
+        </div>
+        <ol class="process">
+          <li><span class="pi" data-icon="id"></span><b>응시자 확인</b><small>원생 번호 또는<br>체험 정보 입력</small></li>
+          <li><span class="pi" data-icon="sound"></span><b>소리 확인</b><small>듣기 문제 전<br>소리 점검</small></li>
+          <li><span class="pi" data-icon="target"></span><b>적응형 진단</b><small>답에 따라<br>난이도 자동 조절</small></li>
+          <li><span class="pi" data-icon="chart"></span><b>결과 분석</b><small>영역별 점수와<br>읽기 수준 계산</small></li>
+          <li><span class="pi" data-icon="book"></span><b>리포트 · 반 배정</b><small>추천 반과<br>맞춤 도서 안내</small></li>
+        </ol>
+
+        <div class="domain-grid">
+          <div class="dcard" style="--c:#0ea5e9"><span class="di" data-icon="vocab"></span><b>어휘 <small>Vocabulary</small></b><p>단어 인식, 뜻, 문맥 속 의미</p></div>
+          <div class="dcard" style="--c:#f43f5e"><span class="di" data-icon="listen"></span><b>듣기 <small>Listening</small></b><p>단어 · 문장 · 대화 이해</p></div>
+          <div class="dcard" style="--c:#8b5cf6"><span class="di" data-icon="grammar"></span><b>문법 <small>Grammar</small></b><p>문장 구조와 문법 활용</p></div>
+          <div class="dcard" style="--c:#f59e0b"><span class="di" data-icon="reading"></span><b>독해 <small>Reading</small></b><p>문장 · 문단 이해와 추론</p></div>
+        </div>
+      </div>
+
+      <div class="trust">
+        <span data-icon="shield"></span>
+        <p>응시 정보는 결과 안내와 수업 상담에만 쓰입니다. 결과의 읽기 수준(L)과 AR 범위는 공식 Lexile®/AR 점수가 아닌 아이비어학원 내부 참고용 추정치입니다.</p>
       </div>
     </section>
 
     <!-- 1-2. 원생: 학생 번호 -->
     <section class="screen" id="member" hidden>
+      <ol class="stepper"><li class="on"><i>1</i><span>응시자 확인</span></li><li class=""><i>2</i><span>시험 안내</span></li><li class=""><i>3</i><span>소리 확인</span></li><li class=""><i>4</i><span>진단</span></li><li class=""><i>5</i><span>결과</span></li></ol>
       <button type="button" class="back-btn" data-back="intro">← 처음으로</button>
       <form class="card form-card" id="memberForm" autocomplete="off">
-        <div class="form-icon" style="background:#ecfdf5">🎒</div>
+        <div class="form-icon" data-icon="student"></div>
         <h2>아이비 원생 시작하기</h2>
         <p class="form-sub">선생님께 받은 학생 번호를 넣어 주세요.</p>
         <label class="field">
@@ -79,9 +159,10 @@
 
     <!-- 1-3. 체험 응시 -->
     <section class="screen" id="trial" hidden>
+      <ol class="stepper"><li class="on"><i>1</i><span>응시자 확인</span></li><li class=""><i>2</i><span>시험 안내</span></li><li class=""><i>3</i><span>소리 확인</span></li><li class=""><i>4</i><span>진단</span></li><li class=""><i>5</i><span>결과</span></li></ol>
       <button type="button" class="back-btn" data-back="intro">← 처음으로</button>
       <form class="card form-card" id="trialForm" autocomplete="off">
-        <div class="form-icon" style="background:#fef3c7">🌱</div>
+        <div class="form-icon alt" data-icon="trial"></div>
         <h2>체험 응시 시작하기</h2>
         <p class="form-sub">상담을 위한 시험이에요. 아래 세 가지만 넣어 주세요.</p>
         <label class="field">
@@ -118,6 +199,7 @@
 
     <!-- 1-4. 시험 안내 -->
     <section class="screen" id="guide" hidden>
+      <ol class="stepper"><li class="done"><i>✓</i><span>응시자 확인</span></li><li class="on"><i>2</i><span>시험 안내</span></li><li class=""><i>3</i><span>소리 확인</span></li><li class=""><i>4</i><span>진단</span></li><li class=""><i>5</i><span>결과</span></li></ol>
       <button type="button" class="back-btn" id="guideBack">← 뒤로</button>
       <div class="card guide-card">
         <div class="guide-hello" id="guideHello"></div>
@@ -126,12 +208,12 @@
         <div class="guide-areas" id="guideAreas"></div>
         <h3>시험 볼 때 약속</h3>
         <ol class="rules">
-          <li><span>👆</span><div><b>한 번 고른 답은 바꿀 수 없어요.</b><br>앞 문제로 돌아갈 수도 없어요. 천천히 생각하고 골라요.</div></li>
-          <li><span>🎧</span><div><b>듣기 문제는 [▶ 듣기] 버튼을 눌러요.</b><br>한 문제에 두 번까지 들을 수 있어요. 이어폰을 끼면 더 잘 들려요.</div></li>
-          <li><span>🤔</span><div><b>모르는 문제가 나와도 괜찮아요.</b><br>가장 알맞아 보이는 답을 골라요. 문제가 쉬워지기도 해요.</div></li>
-          <li><span>🔕</span><div><b>사전이나 다른 사람의 도움 없이 혼자 풀어요.</b><br>그래야 나에게 꼭 맞는 반을 찾을 수 있어요.</div></li>
+          <li><span data-icon="hand"></span><div><b>한 번 고른 답은 바꿀 수 없어요.</b><br>앞 문제로 돌아갈 수도 없어요. 천천히 생각하고 골라요.</div></li>
+          <li><span data-icon="listen"></span><div><b>듣기 문제는 [▶ 듣기] 버튼을 눌러요.</b><br>한 문제에 두 번까지 들을 수 있어요. 이어폰을 끼면 더 잘 들려요.</div></li>
+          <li><span data-icon="think"></span><div><b>모르는 문제가 나와도 괜찮아요.</b><br>가장 알맞아 보이는 답을 골라요. 문제가 쉬워지기도 해요.</div></li>
+          <li><span data-icon="solo"></span><div><b>사전이나 다른 사람의 도움 없이 혼자 풀어요.</b><br>그래야 나에게 꼭 맞는 반을 찾을 수 있어요.</div></li>
         </ol>
-        <button class="btn primary big" id="soundGoBtn">🔊 소리 확인하고 시작하기</button>
+        <button class="btn primary big" id="soundGoBtn"><span data-icon="sound"></span>소리 확인하고 시작하기</button>
       </div>
     </section>
 
@@ -227,6 +309,7 @@
   <footer class="foot no-print">© 아이비어학원 · IVY English Level Test</footer>
   <div class="toast" id="toast" role="status"></div>
 
+  <script src="icons.js"></script>
   <script src="config.js"></script>
   <script src="items.js"></script>
   <script src="engine.js"></script>

@@ -13,10 +13,10 @@ IVY.config = {
 
   /* 시험 형태 (기획서 v2.1): 영역 순서 어휘 → 듣기 → 문법 → 독해 */
   domains: [
-    { id: 'VOC', name: '어휘', en: 'Vocabulary', icon: '📚', color: '#0ea5e9' },
-    { id: 'LSN', name: '듣기', en: 'Listening',  icon: '🎧', color: '#f43f5e' },
-    { id: 'GRM', name: '문법', en: 'Grammar',    icon: '🧩', color: '#8b5cf6' },
-    { id: 'RDG', name: '독해', en: 'Reading',    icon: '📖', color: '#f59e0b' }
+    { id: 'VOC', name: '어휘', en: 'Vocabulary', icon: 'vocab', color: '#0ea5e9' },
+    { id: 'LSN', name: '듣기', en: 'Listening',  icon: 'listen', color: '#f43f5e' },
+    { id: 'GRM', name: '문법', en: 'Grammar',    icon: 'grammar', color: '#8b5cf6' },
+    { id: 'RDG', name: '독해', en: 'Reading',    icon: 'reading', color: '#f59e0b' }
   ],
   forms: {
     full:  { name: '기본형', minutes: '30~40분', counts: { VOC: 10, LSN: 8, GRM: 10, RDG: 12 } },
