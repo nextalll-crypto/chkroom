@@ -11,15 +11,27 @@ IVY.config = {
   /* 문제 수와 순서 (V=단어, G=문법, R=읽기)  단어6 · 문법8 · 읽기6 = 20문제 */
   sequence: ['V','G','V','G','R','V','G','R','G','V','R','G','V','R','G','R','G','V','R','G'],
 
+  /* 시험 형태 (기획서 v2.1): 영역 순서 어휘 → 듣기 → 문법 → 독해 */
+  domains: [
+    { id: 'VOC', name: '어휘', en: 'Vocabulary', icon: '📚', color: '#0ea5e9' },
+    { id: 'LSN', name: '듣기', en: 'Listening',  icon: '🎧', color: '#f43f5e' },
+    { id: 'GRM', name: '문법', en: 'Grammar',    icon: '🧩', color: '#8b5cf6' },
+    { id: 'RDG', name: '독해', en: 'Reading',    icon: '📖', color: '#f59e0b' }
+  ],
+  forms: {
+    full:  { name: '기본형', minutes: '30~40분', counts: { VOC: 10, LSN: 8, GRM: 10, RDG: 12 } },
+    short: { name: '단축형', minutes: '약 20분', counts: { VOC: 6,  LSN: 6, GRM: 4,  RDG: 8 } }
+  },
+
   /* 학년을 고르면 이 읽기 수준(L)에서 시작합니다. */
   grades: [
-    { id: 'e1', label: '초등 1학년', start: 0 },
-    { id: 'e2', label: '초등 2학년', start: 120 },
-    { id: 'e3', label: '초등 3학년', start: 250 },
-    { id: 'e4', label: '초등 4학년', start: 350 },
-    { id: 'e5', label: '초등 5학년', start: 450 },
-    { id: 'e6', label: '초등 6학년', start: 550 },
-    { id: 'm1', label: '중학교 1학년', start: 650 }
+    { id: 'e1', form: 'short', label: '초등 1학년', start: 0 },
+    { id: 'e2', form: 'short', label: '초등 2학년', start: 120 },
+    { id: 'e3', form: 'full', label: '초등 3학년', start: 250 },
+    { id: 'e4', form: 'full', label: '초등 4학년', start: 350 },
+    { id: 'e5', form: 'full', label: '초등 5학년', start: 450 },
+    { id: 'e6', form: 'full', label: '초등 6학년', start: 550 },
+    { id: 'm1', form: 'full', label: '중학교 1학년', start: 650 }
   ],
 
   /* 반 배정 기준: 예상 읽기 수준(L)이 min 이상이면 그 반입니다. (위에서부터 검사) */

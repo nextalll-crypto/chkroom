@@ -24,7 +24,7 @@
 
   /* ---------- 화면 바꾸기 ---------- */
   function show(id) {
-    ['intro', 'test', 'loading', 'result'].forEach(function (s) { $(s).hidden = s !== id; });
+    ['intro', 'member', 'trial', 'guide', 'test', 'loading', 'result'].forEach(function (s) { $(s).hidden = s !== id; });
     $('topProgress').hidden = id !== 'test';
     window.scrollTo({ top: 0, behavior: 'smooth' });
     sendHeight();
@@ -45,24 +45,79 @@
   }
   function fmtL(x) { return x <= 0 ? 'BR' : Math.round(x / 10) * 10 + 'L'; }
 
-  /* ---------- 1. 시작 화면 ---------- */
-  var grade = null;
-  C.grades.forEach(function (g) {
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'grade-btn'; b.textContent = g.label;
-    b.addEventListener('click', function () {
-      grade = g;
-      document.querySelectorAll('.grade-btn').forEach(function (x) { x.classList.toggle('on', x === b); });
-      checkStart();
+  /* ---------- 1. 시작 화면 (원생 / 체험 / 안내) ---------- */
+  var who = null; // { kind:'member'|'trial', no, name, phone, grade }
+  var picked = { member: null, trial: null };
+
+  document.querySelectorAll('.grade-grid').forEach(function (grid) {
+    var key = grid.getAttribute('data-for');
+    C.grades.forEach(function (g) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'grade-btn'; b.textContent = g.label;
+      b.addEventListener('click', function () {
+        picked[key] = g;
+        grid.querySelectorAll('.grade-btn').forEach(function (x) { x.classList.toggle('on', x === b); });
+      });
+      grid.appendChild(b);
     });
-    $('gradeGrid').appendChild(b);
   });
-  function checkStart() { $('startBtn').disabled = !($('studentName').value.trim() && grade); }
-  $('studentName').addEventListener('input', checkStart);
-  $('startForm').addEventListener('submit', function (e) {
+
+  $('roleMember').addEventListener('click', function () { show('member'); setTimeout(function () { $('memberNo').focus(); }, 300); });
+  $('roleTrial').addEventListener('click', function () { show('trial'); setTimeout(function () { $('trialName').focus(); }, 300); });
+  $('adminBtn').addEventListener('click', function () { toast('선생님 관리 화면은 다음 단계에서 만들어요.'); });
+  document.querySelectorAll('[data-back]').forEach(function (b) {
+    b.addEventListener('click', function () { show(b.getAttribute('data-back')); });
+  });
+
+  function formError(id, msg) { var el = $(id); el.textContent = msg; el.hidden = !msg; }
+
+  $('memberNo').addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); });
+  $('memberForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    if ($('startBtn').disabled) return;
-    startTest($('studentName').value.trim(), grade);
+    var no = $('memberNo').value.trim();
+    if (no.length < 3) return formError('memberError', '학생 번호를 넣어 주세요.');
+    if (!picked.member) return formError('memberError', '학년을 골라 주세요.');
+    formError('memberError', '');
+    who = { kind: 'member', no: no, name: '', grade: picked.member };
+    openGuide('member');
+  });
+
+  $('trialPhone').addEventListener('input', function () {
+    var d = this.value.replace(/\D/g, '').slice(0, 11);
+    this.value = d.length < 4 ? d : d.length < 8 ? d.slice(0, 3) + '-' + d.slice(3) : d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4);
+  });
+  $('trialForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('trialName').value.trim(), phone = $('trialPhone').value.replace(/\D/g, '');
+    if (!name) return formError('trialError', '학생 이름을 넣어 주세요.');
+    if (!picked.trial) return formError('trialError', '학년을 골라 주세요.');
+    if (phone.length < 10) return formError('trialError', '보호자 연락처를 끝까지 넣어 주세요.');
+    if (!$('trialConsent').checked) return formError('trialError', '개인정보 수집·이용에 동의해야 시험을 볼 수 있어요.');
+    formError('trialError', '');
+    who = { kind: 'trial', name: name, phone: $('trialPhone').value, grade: picked.trial };
+    openGuide('trial');
+  });
+
+  function openGuide(from) {
+    var g = who.grade, form = C.forms[g.form], total = 0;
+    $('guideBack').onclick = function () { show(from); };
+    $('guideHello').textContent = who.kind === 'member'
+      ? '🎒 학생 번호 ' + who.no + ' · ' + g.label
+      : '🌱 ' + who.name + ' 학생 · ' + g.label + ' · 체험 응시';
+    var html = '';
+    C.domains.forEach(function (d, i) {
+      var n = form.counts[d.id]; total += n;
+      html += '<div class="ga" style="--c:' + d.color + '"><span class="ga-step">' + (i + 1) + '</span><span class="ga-icon">' + d.icon + '</span><b>' + d.name + '</b><small>' + n + '문항</small></div>';
+      if (i < C.domains.length - 1) html += '<span class="ga-arrow" aria-hidden="true">›</span>';
+    });
+    $('guideAreas').innerHTML = html;
+    $('guideForm').innerHTML = '<b>' + form.name + '</b> · ' + total + '문항 · ' + form.minutes +
+      (g.form === 'short' ? '<small>저학년은 짧게 봐요</small>' : '');
+    show('guide');
+  }
+
+  $('soundGoBtn').addEventListener('click', function () {
+    toast('다음 차례: 소리 확인 화면과 새 시험 화면을 만들 예정이에요.');
   });
 
   /* ---------- 2. 시험 ---------- */
@@ -293,9 +348,7 @@
     window.print();
   });
   $('againBtn').addEventListener('click', function () {
-    state = null; grade = null; $('studentName').value = '';
-    document.querySelectorAll('.grade-btn').forEach(function (x) { x.classList.remove('on'); });
-    checkStart(); show('intro');
+    state = null; who = null; show('intro');
   });
 
   show('intro');

@@ -6,56 +6,132 @@
   <title>아이비어학원 영어 레벨테스트</title>
   <meta name="description" content="아이비어학원 적응형 영어 레벨테스트 - 단어, 문법, 읽기 20문제로 예상 읽기 수준과 반을 알려 드립니다.">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="bg-deco" aria-hidden="true"><span></span><span></span><span></span></div>
 
   <header class="topbar">
-    <div class="brand">
-      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
-        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs>
-        <rect width="48" height="48" rx="14" fill="url(#lg)"/>
-        <path d="M24 38c0-9 3-16 11-22-9 1-15 6-17 13-1-5-4-8-9-9 3 5 4 11 4 18" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <div>
-        <div class="brand-name">IVY <b>아이비어학원</b></div>
-        <div class="brand-sub">English Level Test</div>
-      </div>
-    </div>
-    <div class="top-progress" id="topProgress" hidden>
-      <span id="topCount">1 / 20</span>
+    <div class="topbar-in">
+      <a class="brand" href="./" aria-label="아이비어학원 영어 레벨테스트 처음으로">
+        <span class="mark">IVY</span>
+        <span class="brand-name">아이비어학원 <small>영어 레벨테스트</small></span>
+      </a>
+      <div class="top-progress" id="topProgress" hidden><span id="topCount">1 / 20</span></div>
     </div>
   </header>
 
   <main id="app">
-    <!-- 1. 시작 화면 -->
+    <!-- 1-1. 시작 화면: 누가 시험을 보나요? -->
     <section class="screen" id="intro">
-      <div class="hero">
-        <div class="hero-text">
-          <span class="pill">적응형 레벨테스트 · 20문제</span>
-          <h1>나에게 딱 맞는<br><em>영어 수준</em>을 찾아요</h1>
-          <p class="lead">맞히면 문제가 조금씩 어려워지고, 틀리면 쉬워져요.<br>끝나면 <b>예상 읽기 수준</b>과 <b>알맞은 반</b>을 바로 알려 드려요.</p>
-          <ul class="facts">
-            <li><span>📝</span>단어 6 · 문법 8 · 읽기 6</li>
-            <li><span>🎒</span>초등 1학년 ~ 중학교 1학년</li><li><span>⏱️</span>약 20~25분</li>
-            <li><span>📊</span>결과 바로 확인</li>
-          </ul>
+      <div class="welcome">
+        <span class="pill">적응형 영어 레벨테스트 · 초등 1학년 ~ 중학교 1학년</span>
+        <h1>나에게 딱 맞는<br><em>영어 수준</em>을 찾아요</h1>
+        <p class="lead">맞히면 문제가 조금씩 어려워지고, 틀리면 쉬워져요.<br>끝나면 영역별 결과와 알맞은 반, 읽을 책을 알려 드려요.</p>
+        <ul class="domains">
+          <li style="--c:#0ea5e9"><span>📚</span><b>어휘</b><small>Vocabulary</small></li>
+          <li style="--c:#f43f5e"><span>🎧</span><b>듣기</b><small>Listening</small></li>
+          <li style="--c:#8b5cf6"><span>🧩</span><b>문법</b><small>Grammar</small></li>
+          <li style="--c:#f59e0b"><span>📖</span><b>독해</b><small>Reading</small></li>
+        </ul>
+      </div>
+
+      <h2 class="who-q">누가 시험을 보나요?</h2>
+      <div class="role-grid">
+        <button type="button" class="role-card" id="roleMember">
+          <span class="role-icon" style="background:#ecfdf5">🎒</span>
+          <span class="role-title">아이비 원생</span>
+          <span class="role-desc">학생 번호로 시작해요.<br>지난 결과와 성장 기록이 이어져요.</span>
+          <span class="role-go">학생 번호로 시작 →</span>
+        </button>
+        <button type="button" class="role-card" id="roleTrial">
+          <span class="role-icon" style="background:#fef3c7">🌱</span>
+          <span class="role-title">체험 응시 <small>(상담용)</small></span>
+          <span class="role-desc">이름, 학년, 보호자 연락처만 넣으면<br>바로 시험을 볼 수 있어요.</span>
+          <span class="role-go">체험 시험 보기 →</span>
+        </button>
+      </div>
+      <div class="admin-row">
+        <button type="button" class="link-btn" id="adminBtn">🔒 선생님 관리자 들어가기</button>
+      </div>
+    </section>
+
+    <!-- 1-2. 원생: 학생 번호 -->
+    <section class="screen" id="member" hidden>
+      <button type="button" class="back-btn" data-back="intro">← 처음으로</button>
+      <form class="card form-card" id="memberForm" autocomplete="off">
+        <div class="form-icon" style="background:#ecfdf5">🎒</div>
+        <h2>아이비 원생 시작하기</h2>
+        <p class="form-sub">선생님께 받은 학생 번호를 넣어 주세요.</p>
+        <label class="field">
+          <span>학생 번호</span>
+          <input id="memberNo" class="big-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="예) 20241234" maxlength="12">
+        </label>
+        <div class="field">
+          <span>학년 <small class="soft">학생 명단이 연결되면 자동으로 채워져요</small></span>
+          <div class="grade-grid" data-for="member"></div>
         </div>
-        <form class="card start-card" id="startForm" autocomplete="off">
-          <h2>시험 시작하기</h2>
-          <label class="field">
-            <span>학생 이름</span>
-            <input id="studentName" type="text" placeholder="예) 김아이비" maxlength="20" required>
+        <p class="form-error" id="memberError" hidden></p>
+        <button class="btn primary big" type="submit">다음 <span aria-hidden="true">→</span></button>
+      </form>
+    </section>
+
+    <!-- 1-3. 체험 응시 -->
+    <section class="screen" id="trial" hidden>
+      <button type="button" class="back-btn" data-back="intro">← 처음으로</button>
+      <form class="card form-card" id="trialForm" autocomplete="off">
+        <div class="form-icon" style="background:#fef3c7">🌱</div>
+        <h2>체험 응시 시작하기</h2>
+        <p class="form-sub">상담을 위한 시험이에요. 아래 세 가지만 넣어 주세요.</p>
+        <label class="field">
+          <span>학생 이름</span>
+          <input id="trialName" type="text" placeholder="예) 김아이비" maxlength="20">
+        </label>
+        <div class="field">
+          <span>학년</span>
+          <div class="grade-grid" data-for="trial"></div>
+        </div>
+        <label class="field">
+          <span>보호자 연락처</span>
+          <input id="trialPhone" type="tel" inputmode="numeric" placeholder="010-1234-5678" maxlength="13">
+        </label>
+        <div class="consent">
+          <label class="check">
+            <input type="checkbox" id="trialConsent">
+            <span><b>[필수]</b> 개인정보 수집·이용에 동의합니다.</span>
           </label>
-          <div class="field">
-            <span>학년</span>
-            <div class="grade-grid" id="gradeGrid"></div>
-          </div>
-          <button class="btn primary big" type="submit" id="startBtn" disabled>시작하기 <span aria-hidden="true">→</span></button>
-          <p class="hint">한 번 고른 답은 다시 바꿀 수 없어요. 모르는 문제는 가장 알맞아 보이는 답을 골라 주세요.</p>
-        </form>
+          <details>
+            <summary>자세히 보기</summary>
+            <ul>
+              <li><b>모으는 것</b>: 학생 이름, 학년, 보호자 연락처, 시험 결과</li>
+              <li><b>쓰는 곳</b>: 레벨테스트 결과 안내와 수업 상담</li>
+              <li><b>보관 기간</b>: 상담 후 <span class="tbd">[기간을 정하면 넣습니다]</span> 동안 보관하고, 등록하지 않으면 지웁니다.</li>
+              <li>동의하지 않을 수 있지만, 그러면 체험 시험을 볼 수 없어요.</li>
+            </ul>
+          </details>
+        </div>
+        <p class="form-error" id="trialError" hidden></p>
+        <button class="btn primary big" type="submit">다음 <span aria-hidden="true">→</span></button>
+      </form>
+    </section>
+
+    <!-- 1-4. 시험 안내 -->
+    <section class="screen" id="guide" hidden>
+      <button type="button" class="back-btn" id="guideBack">← 뒤로</button>
+      <div class="card guide-card">
+        <div class="guide-hello" id="guideHello"></div>
+        <h2 id="guideTitle">시험을 시작할 준비가 됐나요?</h2>
+        <div class="form-pill" id="guideForm"></div>
+        <div class="guide-areas" id="guideAreas"></div>
+        <h3>시험 볼 때 약속</h3>
+        <ol class="rules">
+          <li><span>👆</span><div><b>한 번 고른 답은 바꿀 수 없어요.</b><br>앞 문제로 돌아갈 수도 없어요. 천천히 생각하고 골라요.</div></li>
+          <li><span>🎧</span><div><b>듣기 문제는 [▶ 듣기] 버튼을 눌러요.</b><br>한 문제에 두 번까지 들을 수 있어요. 이어폰을 끼면 더 잘 들려요.</div></li>
+          <li><span>🤔</span><div><b>모르는 문제가 나와도 괜찮아요.</b><br>가장 알맞아 보이는 답을 골라요. 문제가 쉬워지기도 해요.</div></li>
+          <li><span>🔕</span><div><b>사전이나 다른 사람의 도움 없이 혼자 풀어요.</b><br>그래야 나에게 꼭 맞는 반을 찾을 수 있어요.</div></li>
+        </ol>
+        <button class="btn primary big" id="soundGoBtn">🔊 소리 확인하고 시작하기</button>
       </div>
     </section>
 
