@@ -544,3 +544,25 @@ body.sheet-open{overflow:hidden}
   body.sheet-open #sheetPages{display:block}
   body.sheet-open .a4{box-shadow:none;zoom:1;width:210mm;height:297mm;min-height:0;overflow:hidden;page-break-after:always;break-after:page}
 }
+
+/* 추천 도서 목록 */
+.books-list{display:block}
+.bk-note{margin:0 0 10px;color:var(--ink-2);font-size:14px}
+.bk-table{width:100%;border-collapse:collapse;font-size:14px}
+.bk-table th{text-align:left;font-size:12px;color:var(--muted);font-weight:700;border-bottom:1.5px solid var(--line);padding:6px 8px}
+.bk-table td{border-bottom:1px solid var(--line);padding:8px}
+.bk-table td.n{color:var(--muted);width:28px}
+.bk-table td.t{font-weight:700;color:var(--ink)}
+.bk-table td.a{font-weight:900;color:var(--brand);white-space:nowrap}
+.bk-table td.q,.bk-table td.c{color:var(--ink-2);white-space:nowrap;font-size:13px}
+.bk-easy{font-style:normal;font-size:11px;font-weight:700;color:#c2410c;background:#fff1e6;border-radius:6px;padding:1px 6px;margin-left:4px}
+@media (max-width:560px){.bk-table td.c,.bk-table th:last-child{display:none}.bk-table{font-size:13px}}
+.s-bk{list-style:none;counter-reset:bk;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;font-size:10px}
+.s-bk li{counter-increment:bk;display:flex;align-items:center;gap:6px;border-bottom:1px solid #e4e2f7;padding:2px 0;min-width:0}
+.s-bk li::before{content:counter(bk);color:#7a7f9a;width:12px;flex:none;text-align:right}
+.s-bk .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:#1d2140}
+.s-bk .a{font-weight:800;color:#5b56e8;flex:none}
+.s-bk .q{color:#7a7f9a;flex:none;font-size:9px}
+.s-bk .c{color:#7a7f9a;flex:none}
+.s-bk .bk-easy{font-size:8.5px;padding:0 3px}
+.s-bk-note{margin:3px 0 0;font-size:9px;color:#7a7f9a}

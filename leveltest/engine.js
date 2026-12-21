@@ -115,6 +115,7 @@ IVY.Engine = (function () {
         var t = clamp((out.total - row.min) / (top - row.min), 0, 1);
         out.level = row;
         out.L = Math.round((row.L[0] + t * (row.L[1] - row.L[0])) / 10) * 10;
+        if (row.arR) out.AR = Math.round((row.arR[0] + t * (row.arR[1] - row.arR[0])) * 10) / 10;
         break;
       }
     }
@@ -123,3 +124,44 @@ IVY.Engine = (function () {
 
   return { create: create, next: next, answer: answer, score: score, total: total };
 })();
+
+/* 추천 도서 고르기 (기획서 v2.3 §6)
+   - 학생 AR 범위 안의 학원 책에서, 학생 예상 AR에 가까운 책부터 최대 8권
+   - QUIZ가 있는 AR 책을 조금 더 앞에 (학원에서 퀴즈로 확인 가능)
+   - 같은 시리즈는 2권까지
+   - 범위 안 책이 5권보다 적으면 한 단계 아래 범위에서 채움
+   - ATOS가 없는 책은 처음부터 목록에 없음 (지어내지 않음) */
+IVY.pickBooks = function (sc, C, books, seed, max) {
+  max = max || 8;
+  var lv = sc.level, idx = C.levels.indexOf(lv);
+  if (!lv || !lv.arR || !books || !books.length) return { list: [], lo: 0, hi: 0 };
+  var lo = lv.arR[0], hi = idx === 0 ? 99 : lv.arR[1];
+  var target = sc.AR != null ? sc.AR : (lv.arR[0] + lv.arR[1]) / 2;
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
+  function series(t) {
+    var s = t.toLowerCase().replace(/^(the|a|an)\s+/, '').split(/[:(#]| - /)[0].replace(/[^a-z0-9\s]/g, ' ').trim().split(/\s+/);
+    return s.slice(0, 2).join(' ');
+  }
+  function rank(list, center) {
+    return list.map(function (b) {
+      var k = Math.abs(b[1] - center) + hash(seed + '|' + b[0]) * 0.35 - (b[2] === 'A' && b[3] ? 0.15 : 0);
+      return { b: b, k: k };
+    }).sort(function (x, y) { return x.k - y.k; }).map(function (x) { return x.b; });
+  }
+  var out = [], count = {};
+  function take(list, limit, below) {
+    for (var i = 0; i < list.length && out.length < limit; i++) {
+      var b = list[i], s = series(b[0]);
+      if ((count[s] || 0) >= 2) continue;
+      count[s] = (count[s] || 0) + 1;
+      out.push({ title: b[0], atos: b[1], ar: b[2] === 'A', quiz: b[3], copies: b[4], below: below });
+    }
+  }
+  take(rank(books.filter(function (b) { return b[1] >= lo && b[1] <= hi; }), target), max, false);
+  var below = C.levels[idx + 1];
+  if (out.length < 5 && below && below.arR) {
+    take(rank(books.filter(function (b) { return b[1] >= below.arR[0] && b[1] < lo; }), lo), 5, true);
+  }
+  out.sort(function (a, b) { return a.atos - b.atos; });
+  return { list: out, lo: lo, hi: hi };
+};

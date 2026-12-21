@@ -399,8 +399,10 @@
 
     drawChart(r.answers, S ? S.order : C.domains.map(function (x) { return x.id; }));
 
-    $('books').innerHTML = '<span class="bk-ic">' + IVY.icon('book') + '</span><div><b>학원 르네상스 도서 목록이 연결되면 여기에 추천 도서 5~10권이 나와요.</b>' +
-      '<p>AR ' + esc(lv.ar) + ' 범위에 맞는 책을 고르고, 범위 안 책이 모자라면 한 단계 쉬운 책으로 채웁니다. 같은 시리즈는 2권까지만 넣어요.</p></div>';
+    var bk = bookPicks(r);
+    $('books').className = bk.list.length ? 'books-list' : 'books-empty';
+    $('books').innerHTML = bk.list.length ? bookListHTML(bk, false) :
+      '<span class="bk-ic">' + IVY.icon('book') + '</span><div><b>이 범위에 맞는 학원 책을 찾지 못했어요.</b><p>선생님이 직접 골라 드려요.</p></div>';
 
     var rows = '<tr><th>#</th><th>영역</th><th>난이도</th><th>문제</th><th>학생 답</th><th>정답</th><th></th><th>시간</th><th>듣기</th></tr>';
     r.answers.forEach(function (a) {
@@ -466,6 +468,26 @@
     if (!weak.length) weak = [sorted[sorted.length - 1]].filter(function (o) { return strong.indexOf(o) < 0; });
     return { list: list, strong: strong, weak: weak };
   }
+  function bookPicks(r) {
+    if (!r.books) r.books = IVY.pickBooks(r.score, C, IVY.books || [], (r.who.no || r.who.name || '') + r.date, 8);
+    return r.books;
+  }
+  function bookListHTML(bk, sheet) {
+    var sc = window._ivyLast && window._ivyLast.score;
+    var head = sheet ? '' : '<p class="bk-note">학생 예상 AR <b>약 ' + (sc && sc.AR != null ? sc.AR.toFixed(1) : '-') + '</b> 가까이에서, 학원에 있는 책 가운데 골랐어요. 같은 시리즈는 2권까지만 넣었어요.</p>';
+    if (sheet) {
+      return '<ol class="s-bk">' + bk.list.map(function (b) {
+        return '<li><span class="t">' + esc(b.title) + (b.below ? ' <em class="bk-easy">쉬운 책</em>' : '') + '</span>' +
+          '<span class="a">' + b.atos.toFixed(1) + '</span><span class="q">' + (b.quiz ? 'Q ' + b.quiz : (b.ar ? 'AR' : '자체')) + '</span><span class="c">☐</span></li>';
+      }).join('') + '</ol><p class="s-bk-note">ATOS = 책 읽기 수준(AR 지수) · Q = 학원 AR 퀴즈 번호 · ☐ 읽은 책에 표시해 주세요.</p>';
+    }
+    var rows = bk.list.map(function (b, i) {
+      return '<tr><td class="n">' + (i + 1) + '</td><td class="t">' + esc(b.title) + (b.below ? ' <em class="bk-easy">한 단계 쉬운 책</em>' : '') + '</td>' +
+        '<td class="a">' + b.atos.toFixed(1) + '</td><td class="q">' + (b.quiz ? 'AR 퀴즈 ' + b.quiz : (b.ar ? 'AR' : '학원 자체')) + '</td>' +
+        '<td class="c">' + (b.copies ? b.copies + '권' : '-') + '</td></tr>';
+    }).join('');
+    return head + '<table class="bk-table"><tr><th>#</th><th>책 제목</th><th>ATOS</th><th>퀴즈</th><th>학원 보유</th></tr>' + rows + '</table>';
+  }
   function status(x) {
     if (x.early) return ['기초 다지기', '#c2410c'];
     if (x.score >= 75) return ['우수', '#059669'];
@@ -512,7 +534,7 @@
 
       '<h3><span>4</span>가정 학습 안내</h3><div class="s-home"><p>' + lv.home + '</p></div>' +
 
-      '<h3><span>5</span>추천 도서 <small>AR ' + lv.ar + '</small></h3><div class="s-books">학원 르네상스 도서 목록이 연결되면 이 자리에 학생 수준에 맞는 책 5~10권이 나옵니다.</div>' +
+      '<h3><span>5</span>추천 도서 <small>AR ' + lv.ar + '</small></h3>' + (bookPicks(r).list.length ? bookListHTML(bookPicks(r), true) : '<div class="s-books">이 범위에 맞는 학원 책은 선생님이 직접 골라 드립니다.</div>') + '' +
 
       '<h3><span>6</span>선생님 의견</h3><div class="s-memo"><i></i><i></i></div>' +
 
