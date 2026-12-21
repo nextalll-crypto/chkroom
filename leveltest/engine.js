@@ -1,0 +1,183 @@
+/* =========================================================
+   적응형 시험 엔진 (기획서 v2.3 규칙)
+   - 화면과 따로 떨어진 계산 부분이라, 나중에 Supabase 서버 함수로
+     그대로 옮길 수 있게 만들었습니다.
+   - 세션(시험 상태)은 보통 자료(JSON)라서 저장해 두었다가 이어 풀 수 있습니다.
+   ========================================================= */
+var IVY = window.IVY = window.IVY || {};
+
+IVY.Engine = (function () {
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+
+  function create(opts) {
+    var C = opts.config, g = opts.grade, formKey = opts.form || g.form;
+    var form = C.forms[formKey];
+    return {
+      v: C.scoringVersion, grade: g.id, form: formKey, startLevel: g.startLevel,
+      order: C.domains.map(function (d) { return d.id; }),
+      counts: form.counts, exclude: opts.exclude || [],
+      used: {}, usedPassages: {}, di: 0,
+      cur: null, // 지금 영역 상태
+      answers: [], done: false, startedAt: Date.now()
+    };
+  }
+
+  function startDomain(s, C, level) {
+    s.cur = { d: s.order[s.di], level: level, start: level, n: 0, firstWrong: false, sc: 0, sw: 0, l1w: 0, early: false };
+  }
+
+  function total(s) { return s.order.reduce(function (a, d) { return a + s.counts[d]; }, 0); }
+
+  /* 다음 문제 고르기: 지금 난이도에서, 없으면 가장 가까운 난이도에서 */
+  function next(s, C, bank) {
+    if (s.done) return null;
+    if (!s.cur) startDomain(s, C, s.startLevel);
+    var d = s.cur.d, lv = s.cur.level;
+    var ex = {}; s.exclude.forEach(function (id) { ex[id] = 1; });
+    function pool(strict) {
+      return bank.filter(function (it) {
+        return it.d === d && !s.used[it.id] && !(it.p && s.usedPassages[it.p]) && (!strict || !ex[it.id]);
+      });
+    }
+    var cands = pool(true); if (!cands.length) cands = pool(false);
+    if (!cands.length) return null;
+    var best = Math.min.apply(null, cands.map(function (it) { return Math.abs(it.lv - lv) + (it.lv > lv ? 0.1 : 0); }));
+    var near = cands.filter(function (it) { return Math.abs(it.lv - lv) + (it.lv > lv ? 0.1 : 0) === best; });
+    var it = near[Math.floor(Math.random() * near.length)];
+    s.used[it.id] = 1; if (it.p) s.usedPassages[it.p] = 1;
+    s.pending = { id: it.id, levelAtTime: lv };
+    return it;
+  }
+
+  /* 답 내기: 채점하고 다음 난이도를 정함 */
+  function answer(s, C, item, picked, extra) {
+    var R = C.rules, cur = s.cur;
+    var correct = picked === item.opts[0];
+    s.answers.push({
+      order: s.answers.length + 1, d: cur.d, id: item.id, lv: item.lv, levelAtTime: s.pending ? s.pending.levelAtTime : cur.level,
+      picked: picked, answer: item.opts[0], correct: correct, skipped: false,
+      sec: extra && extra.sec || 0, plays: extra && extra.plays || 0
+    });
+    s.pending = null;
+    cur.n++;
+
+    if (correct) {
+      cur.sw = 0; cur.l1w = 0;
+      if (R.fastStart && !cur.firstWrong && cur.level - (cur.start || cur.level) < (R.fastStartMax == null ? 9 : R.fastStartMax)) cur.level = clamp(cur.level + 1, 1, 5);
+      else if (++cur.sc >= R.upAfter) { cur.level = clamp(cur.level + 1, 1, 5); cur.sc = 0; }
+    } else {
+      cur.firstWrong = true; cur.sc = 0;
+      cur.l1w = item.lv === 1 ? cur.l1w + 1 : 0;
+      if (++cur.sw >= R.downAfter) { cur.level = clamp(cur.level - 1, 1, 5); cur.sw = 0; }
+      if (cur.l1w >= R.earlyExitWrongAtL1) cur.early = true;
+    }
+
+    var limit = s.counts[cur.d];
+    if (cur.early && cur.n < limit) {
+      for (var k = cur.n; k < limit; k++) {
+        s.answers.push({ order: s.answers.length + 1, d: cur.d, id: null, lv: 1, levelAtTime: 1, picked: null, answer: null, correct: false, skipped: true, sec: 0, plays: 0 });
+      }
+      cur.n = limit;
+    }
+    if (cur.n >= limit) {
+      s.di++;
+      if (s.di >= s.order.length) { s.done = true; s.cur = null; s.finishedAt = Date.now(); }
+      else {
+        var lo = Math.max(1, s.startLevel - R.maxGapFromGrade), hi = Math.min(5, s.startLevel + R.maxGapFromGrade);
+        var nl = R.nextDomainStart === 'grade' ? s.startLevel : R.nextDomainStart === 'mid' ? Math.floor((cur.level + s.startLevel) / 2) : cur.level;
+        startDomain(s, C, clamp(nl, lo, hi));
+      }
+    }
+    return { correct: correct, done: s.done };
+  }
+
+  /* 점수 계산 (기획서 3.2 ~ 3.4) */
+  function score(s, C) {
+    var R = C.rules, out = { domains: {}, total: 0 };
+    C.domains.forEach(function (dm) {
+      var all = s.answers.filter(function (a) { return a.d === dm.id; });
+      var real = all.filter(function (a) { return !a.skipped; });
+      var early = all.some(function (a) { return a.skipped; });
+      var last = real.slice(-R.lastN);
+      var reached = last.length ? last.reduce(function (t, a) { return t + a.lv + (a.correct ? 0.5 : -0.5); }, 0) / last.length : 1;
+      reached = clamp(reached, 1, 5);
+      var sc = early ? 0 : (reached - 1) / 4 * 100;
+      var right = real.filter(function (a) { return a.correct; });
+      var refScore = all.length ? right.reduce(function (t, a) { return t + a.lv; }, 0) / (all.length * 5) * 100 : 0;
+      out.domains[dm.id] = { score: Math.round(sc * 10) / 10, reached: Math.round(reached * 100) / 100, early: early,
+        right: right.length, total: all.length, refScore: Math.round(refScore) };
+      out.total += sc * dm.weight;
+    });
+    out.total = Math.round(out.total * 10) / 10;
+    var lvls = C.levels;
+    for (var i = 0; i < lvls.length; i++) {
+      if (out.total >= lvls[i].min) {
+        var top = i === 0 ? 100 : lvls[i - 1].min, row = lvls[i];
+        var t = clamp((out.total - row.min) / (top - row.min), 0, 1);
+        out.level = row;
+        out.L = Math.round((row.L[0] + t * (row.L[1] - row.L[0])) / 10) * 10;
+        if (row.arR) out.AR = Math.round((row.arR[0] + t * (row.arR[1] - row.arR[0])) * 10) / 10;
+        out.gradeEq = IVY.arGradeText(out.AR);
+        out.gl = IVY.arGradeLevel(out.AR);                     // 학년 레벨: 0=유치, 1~6=초1~6, 7~9=중1~3, 10~12=고1~3
+        out.glName = IVY.GRADE_LEVELS[out.gl];
+        break;
+      }
+    }
+    return out;
+  }
+
+  return { create: create, next: next, answer: answer, score: score, total: total };
+})();
+
+/* AR(ATOS) 수치를 미국 학년으로 읽기: 2.4 = 미국 2학년 4개월째 수준 */
+IVY.arGradeText = function (ar) {
+  if (ar == null) return '';
+  if (ar < 1) return '미국 유치원~1학년 초 수준';
+  var g = Math.floor(ar), m = Math.round((ar - g) * 10);
+  return '미국 ' + g + '학년 ' + (m ? m + '개월' : '초') + ' 수준';
+};
+
+/* 학년 레벨 (AR 정수 부분 = 미국 학년): AR 1.x=초1, 2.x=초2 … 7.x=중1 … 12.x=고3 */
+IVY.GRADE_LEVELS = ['유치', '초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3'];
+IVY.arGradeLevel = function (ar) { return ar == null ? 0 : Math.max(0, Math.min(12, Math.floor(ar))); };
+
+/* 추천 도서 고르기 (기획서 v2.3 §6)
+   - 학생 AR 범위 안의 학원 책에서, 학생 예상 AR에 가까운 책부터 최대 8권
+   - QUIZ가 있는 AR 책을 조금 더 앞에 (학원에서 퀴즈로 확인 가능)
+   - 같은 시리즈는 2권까지
+   - 범위 안 책이 5권보다 적으면 한 단계 아래 범위에서 채움
+   - ATOS가 없는 책은 처음부터 목록에 없음 (지어내지 않음) */
+IVY.pickBooks = function (sc, C, books, seed, max) {
+  max = max || 8;
+  var lv = sc.level, idx = C.levels.indexOf(lv);
+  if (!lv || !lv.arR || !books || !books.length) return { list: [], lo: 0, hi: 0 };
+  var lo = lv.arR[0], hi = idx === 0 ? 99 : lv.arR[1];
+  var target = sc.AR != null ? sc.AR : (lv.arR[0] + lv.arR[1]) / 2;
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
+  function series(t) {
+    var s = t.toLowerCase().replace(/^(the|a|an)\s+/, '').split(/[:(#]| - /)[0].replace(/[^a-z0-9\s]/g, ' ').trim().split(/\s+/);
+    return s.slice(0, 2).join(' ');
+  }
+  function rank(list, center) {
+    return list.map(function (b) {
+      var k = Math.abs(b[1] - center) + hash(seed + '|' + b[0]) * 0.35 - (b[2] === 'A' && b[3] ? 0.15 : 0);
+      return { b: b, k: k };
+    }).sort(function (x, y) { return x.k - y.k; }).map(function (x) { return x.b; });
+  }
+  var out = [], count = {};
+  function take(list, limit, below) {
+    for (var i = 0; i < list.length && out.length < limit; i++) {
+      var b = list[i], s = series(b[0]);
+      if ((count[s] || 0) >= 2) continue;
+      count[s] = (count[s] || 0) + 1;
+      out.push({ title: b[0], atos: b[1], ar: b[2] === 'A', quiz: b[3], copies: b[4], below: below });
+    }
+  }
+  take(rank(books.filter(function (b) { return b[1] >= lo && b[1] <= hi; }), target), max, false);
+  var below = C.levels[idx + 1];
+  if (out.length < 5 && below && below.arR) {
+    take(rank(books.filter(function (b) { return b[1] >= below.arR[0] && b[1] < lo; }), lo), 5, true);
+  }
+  out.sort(function (a, b) { return a.atos - b.atos; });
+  return { list: out, lo: lo, hi: hi };
+};
