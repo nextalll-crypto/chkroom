@@ -83,11 +83,13 @@
     if (!pw) return formError('memberError', '원생 비밀번호를 넣어 주세요.');
     var btn = this.querySelector('button[type=submit]'); btn.disabled = true;
     formError('memberError', '비밀번호를 확인하고 있어요…');
-    IVY.server.checkMember(pw).then(function (ok) {
+    IVY.server.checkMember(pw, name, picked.member.label).then(function (res) {
       btn.disabled = false;
-      if (!ok) return formError('memberError', '비밀번호가 맞지 않아요. 학원에 물어봐 주세요.');
+      if (!res || !res.ok) return formError('memberError', '비밀번호가 맞지 않아요. 학원에 물어봐 주세요.');
       formError('memberError', '');
-      who = { kind: 'member', name: name, grade: picked.member, pw: pw };
+      who = { kind: 'member', name: name, grade: picked.member, pw: pw, roster: res.match };
+      // 명단에 없거나 같은 이름이 여럿이어도 시험은 볼 수 있음 (선생님 화면에 표시)
+      if (res.match === 'none') toast('학원 명단에서 이름을 찾지 못했어요. 시험은 그대로 볼 수 있고, 선생님이 확인할게요.');
       openGuide('member');
     }, function () {
       btn.disabled = false;
@@ -647,6 +649,13 @@
     };
   }
   function fmtDate(t) { var d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function rosterCell(x) {
+    if (x.kind !== 'member') return '';
+    if (x.roster_match === 'one') return '<span class="tag-ok">✓ ' + esc(x.roster_class || '') + '</span>';
+    if (x.roster_match === 'many') return '<span class="tag-warn">같은 이름 여럿</span>';
+    if (x.roster_match === 'none') return '<span class="tag-warn">명단에 없음</span>';
+    return '';
+  }
   function adminFiltered() {
     var q = $('adminSearch').value.trim(), k = $('adminKind').value;
     return adminRows.filter(function (x) { return (!q || x.name.indexOf(q) >= 0) && (!k || x.kind === k); });
@@ -654,21 +663,26 @@
   function drawAdmin() {
     var rows = adminFiltered();
     $('adminCount').textContent = rows.length + '건' + (rows.length !== adminRows.length ? ' (전체 ' + adminRows.length + '건)' : '');
-    $('adminTable').innerHTML = '<thead><tr><th>날짜</th><th>이름</th><th>구분</th><th>학년</th><th>추천 반</th><th>학년 레벨</th><th>AR</th><th>종합</th><th>어휘</th><th>듣기</th><th>문법</th><th>독해</th><th>연락처 · 보호자</th><th></th></tr></thead><tbody>' +
+    $('adminTable').innerHTML = '<thead><tr><th>날짜</th><th>이름</th><th>구분</th><th>학년</th><th>추천 반</th><th>학년 레벨</th><th>AR</th><th>종합</th><th>어휘</th><th>듣기</th><th>문법</th><th>독해</th><th>학원 명단</th><th>연락처 · 보호자</th><th></th></tr></thead><tbody>' +
       (rows.length ? rows.map(function (x) {
         var dm = (x.domains && x.domains.domains) || {};
         function d(id) { return dm[id] ? Math.round(dm[id].score) : '-'; }
         return '<tr><td>' + esc(fmtDate(x.created_at)) + '</td><td class="nm">' + esc(x.name) + '</td><td>' + (x.kind === 'member' ? '원생' : '<span class="tag-trial">체험</span>') + '</td><td>' + esc(x.grade) + '</td>' +
           '<td>' + esc(x.class_name) + '</td><td>' + esc(x.grade_level || '-') + '</td><td>' + (x.ar != null ? Number(x.ar).toFixed(1) : '-') + '</td><td><b>' + (x.total != null ? Math.round(x.total) : '-') + '</b></td>' +
           '<td>' + d('VOC') + '</td><td>' + d('LSN') + '</td><td>' + d('GRM') + '</td><td>' + d('RDG') + '</td>' +
+          '<td>' + rosterCell(x) + '</td>' +
           '<td>' + esc(x.phone || '') + (x.guardian ? ' · ' + esc(x.guardian) : '') + '</td>' +
           '<td class="acts"><button type="button" class="link-btn" data-sheet="' + x.id + '">결과지</button> <button type="button" class="link-btn del" data-del="' + x.id + '">삭제</button></td></tr>';
-      }).join('') : '<tr><td colspan="14" class="muted">아직 모인 결과가 없어요.</td></tr>') + '</tbody>';
+      }).join('') : '<tr><td colspan="15" class="muted">아직 모인 결과가 없어요.</td></tr>') + '</tbody>';
   }
   function loadAdmin() {
     $('adminCount').textContent = '불러오는 중…';
     return IVY.server.adminResults(adminPw).then(function (rows) {
       adminRows = rows || []; $('adminLogin').hidden = true; $('adminPanel').hidden = false; drawAdmin();
+      IVY.server.adminRosterInfo(adminPw).then(function (info) {
+        var d = info && info.synced_at ? new Date(info.synced_at) : null;
+        $('rosterInfo').textContent = info && info.count ? '자람뜰 원생 명단 ' + info.count + '명 연결됨 (' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 기준)' : '자람뜰 원생 명단이 아직 연결되지 않았어요.';
+      }, function () {});
     }, function (e) {
       adminPw = null; $('adminPanel').hidden = true; $('adminLogin').hidden = false;
       formError('adminError', e.code === 'bad_password' ? '관리자 비밀번호가 맞지 않아요.' : '학원 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.');
@@ -692,12 +706,12 @@
       function () { toast('지우지 못했어요. 다시 해 주세요.'); });
   });
   $('adminCopy').addEventListener('click', function () {
-    var head = ['날짜', '이름', '구분', '학년', '추천 반', '학년 레벨', 'AR', '종합', '어휘', '듣기', '문법', '독해', '연락처', '보호자'];
+    var head = ['날짜', '이름', '구분', '학년', '추천 반', '학년 레벨', 'AR', '종합', '어휘', '듣기', '문법', '독해', '학원 명단', '연락처', '보호자'];
     var lines = [head.join('\t')].concat(adminFiltered().map(function (x) {
       var dm = (x.domains && x.domains.domains) || {};
       function d(id) { return dm[id] ? Math.round(dm[id].score) : ''; }
       return [new Date(x.created_at).toLocaleString('ko-KR'), x.name, x.kind === 'member' ? '원생' : '체험', x.grade, x.class_name, x.grade_level || '',
-        x.ar != null ? Number(x.ar).toFixed(1) : '', x.total != null ? Math.round(x.total) : '', d('VOC'), d('LSN'), d('GRM'), d('RDG'), x.phone || '', x.guardian || ''].join('\t');
+        x.ar != null ? Number(x.ar).toFixed(1) : '', x.total != null ? Math.round(x.total) : '', d('VOC'), d('LSN'), d('GRM'), d('RDG'), x.kind === 'member' ? ({ one: x.roster_class || '확인', many: '같은 이름 여럿', none: '명단에 없음' }[x.roster_match] || '') : '', x.phone || '', x.guardian || ''].join('\t');
     }));
     (navigator.clipboard ? navigator.clipboard.writeText(lines.join('\n')) : Promise.reject()).then(
       function () { toast('표를 복사했어요. 엑셀에 붙여 넣으세요.'); }, function () { toast('복사하지 못했어요.'); });
