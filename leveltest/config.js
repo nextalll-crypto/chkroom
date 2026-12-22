@@ -6,7 +6,7 @@ var IVY = window.IVY = window.IVY || {};
 
 IVY.config = {
   academyName: '아이비어학원',
-  testName: '영어 나침반',              // 화면 이름: 아이비 영어 나침반 (다른 학원이 쓰면 학원 이름만 바꿈)
+  testName: '영어 내비게이션',              // 화면 이름: 아이비 영어 내비게이션 (다른 학원이 쓰면 학원 이름만 바꿈)
   tagline: '우리 아이 영어, 지금 어디쯤일까요? 딱 맞는 반과 책을 찾아 드려요.',
   scoringVersion: 'v2.3',
 
