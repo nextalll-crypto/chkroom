@@ -14,7 +14,8 @@ IVY.Engine = (function () {
     var form = C.forms[formKey];
     return {
       v: C.scoringVersion, grade: g.id, form: formKey, startLevel: g.startLevel,
-      order: C.domains.map(function (d) { return d.id; }),
+      order: C.domains.map(function (d) { return d.id; }).filter(function (id) { return form.counts[id] > 0; }),
+      kidOnly: !!form.kidOnly,
       counts: form.counts, exclude: opts.exclude || [],
       used: {}, usedPassages: {}, di: 0,
       cur: null, // 지금 영역 상태
@@ -36,7 +37,7 @@ IVY.Engine = (function () {
     var ex = {}; s.exclude.forEach(function (id) { ex[id] = 1; });
     function pool(strict) {
       return bank.filter(function (it) {
-        return it.d === d && !s.used[it.id] && !(it.p && s.usedPassages[it.p]) && (!strict || !ex[it.id]);
+        return it.d === d && !!it.kid === !!s.kidOnly && !s.used[it.id] && !(it.p && s.usedPassages[it.p]) && (!strict || !ex[it.id]);
       });
     }
     var cands = pool(true); if (!cands.length) cands = pool(false);
@@ -93,8 +94,10 @@ IVY.Engine = (function () {
 
   /* 점수 계산 (기획서 3.2 ~ 3.4) */
   function score(s, C) {
-    var R = C.rules, out = { domains: {}, total: 0 };
+    var R = C.rules, out = { domains: {}, total: 0 }, wsum = 0;
     C.domains.forEach(function (dm) {
+      if (s.counts[dm.id] === 0) { out.domains[dm.id] = { na: true, score: 0, reached: 0, early: false, right: 0, total: 0, refScore: 0 }; return; }
+      wsum += dm.weight;
       var all = s.answers.filter(function (a) { return a.d === dm.id; });
       var real = all.filter(function (a) { return !a.skipped; });
       var early = all.some(function (a) { return a.skipped; });
@@ -108,7 +111,7 @@ IVY.Engine = (function () {
         right: right.length, total: all.length, refScore: Math.round(refScore) };
       out.total += sc * dm.weight;
     });
-    out.total = Math.round(out.total * 10) / 10;
+    out.total = Math.round(out.total / (wsum || 1) * 10) / 10;   // 안 본 영역은 빼고 다시 나눔 (유아형)
     var lvls = C.levels;
     for (var i = 0; i < lvls.length; i++) {
       if (out.total >= lvls[i].min) {

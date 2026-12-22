@@ -32,11 +32,13 @@ IVY.config = {
   /* 시험 형태 */
   forms: {
     STANDARD: { name: '기본형', minutes: '30~40분', counts: { VOC: 10, LSN: 8, GRM: 10, RDG: 12 } },
-    SHORT:    { name: '단축형', minutes: '약 20분', counts: { VOC: 6,  LSN: 6, GRM: 4,  RDG: 8 } }
+    SHORT:    { name: '단축형', minutes: '약 20분', counts: { VOC: 6,  LSN: 6, GRM: 4,  RDG: 8 } },
+    KIDS:     { name: '유아형', minutes: '약 10분', kidOnly: true, counts: { VOC: 6, LSN: 6, GRM: 0, RDG: 0 } }  // 듣고 그림 고르기만
   },
 
   /* 학년: 시험 형태와 시작 난이도 (L1~L5) */
   grades: [
+    { id: 'K',  label: '유아부',       form: 'KIDS',     startLevel: 1 },
     { id: 'E1', label: '초등 1학년',   form: 'SHORT',    startLevel: 1 },
     { id: 'E2', label: '초등 2학년',   form: 'SHORT',    startLevel: 1 },
     { id: 'E3', label: '초등 3학년',   form: 'STANDARD', startLevel: 2 },
