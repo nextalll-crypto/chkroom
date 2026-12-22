@@ -1,5 +1,5 @@
 /* =========================================================
-   아이비 영어 나침반 (영어 레벨테스트) - 화면 동작 (기획서 v2.3)
+   아이비 영어 내비게이션 (영어 레벨테스트) - 화면 동작 (기획서 v2.3)
    시작 → 응시자 확인 → 시험 안내 → 소리 확인 → 적응형 시험 → 결과 리포트
    ========================================================= */
 (function () {
@@ -561,7 +561,7 @@
     var next = new Date(d); next.setMonth(next.getMonth() + C.retestMonths);
     var name = w.kind === 'member' ? (w.name || '학생 번호 ' + w.no) : w.name;
     var head = '<header class="s-head"><div class="s-brand"><span class="mark">IVY</span><div><b>' + A.name + '</b><small>' + A.en + '</small></div></div>' +
-      '<div class="s-title"><small>IVY ENGLISH COMPASS REPORT</small><b>아이비 영어 나침반 결과지</b></div></header>';
+      '<div class="s-title"><small>IVY ENGLISH NAVIGATION REPORT</small><b>아이비 영어 내비게이션 결과지</b></div></header>';
     var p1 = '<div class="a4">' + head +
       '<table class="s-info"><tr><th>이름</th><td>' + esc(name) + '</td><th>학년</th><td>' + esc(r.grade) + '</td><th>구분</th><td>' + (w.kind === 'member' ? '재원생' : '외부 학생 (체험 응시)') + '</td></tr>' +
       '<tr><th>응시일</th><td>' + dateStr + '</td><th>시험</th><td>' + C.forms[r.form].name + ' ' + r.answers.length + '문항</td><th>소요 시간</th><td>' + Math.max(1, Math.round(r.durationSec / 60)) + '분</td></tr></table>' +
