@@ -122,14 +122,15 @@
       ? who.name + ' 학생 · ' + g.label
       : who.name + ' 학생 · ' + g.label + ' · 체험 응시';
     var html = '';
-    C.domains.forEach(function (d, i) {
+    var shown = C.domains.filter(function (d) { return form.counts[d.id] > 0; });
+    shown.forEach(function (d, i) {
       var n = form.counts[d.id]; total += n;
       html += '<div class="ga" style="--c:' + d.color + '"><span class="ga-step">' + (i + 1) + '</span><span class="ga-icon">' + IVY.icon(d.icon) + '</span><b>' + d.name + '</b><small>' + n + '문항</small></div>';
-      if (i < C.domains.length - 1) html += '<span class="ga-arrow" aria-hidden="true">›</span>';
+      if (i < shown.length - 1) html += '<span class="ga-arrow" aria-hidden="true">›</span>';
     });
     $('guideAreas').innerHTML = html;
     $('guideForm').innerHTML = '<b>' + form.name + '</b> · ' + total + '문항 · ' + form.minutes +
-      (g.form === 'SHORT' ? '<small>저학년은 짧게 봐요</small>' : '');
+      (g.form === 'SHORT' ? '<small>저학년은 짧게 봐요</small>' : g.form === 'KIDS' ? '<small>유아부는 듣고 그림을 고르는 문제만 봐요. 보호자가 옆에서 도와주세요.</small>' : '');
     show('guide');
   }
 
@@ -205,7 +206,7 @@
   function startTest() {
     var seen = load('ivyLT_seen_' + studentKey(who)) || [];   // 재응시: 지난 시험 문항 빼기
     S = E.create({ config: C, grade: who.grade, exclude: seen });
-    document.body.classList.toggle('young', who.grade.form === 'SHORT');
+    document.body.classList.toggle('young', who.grade.form !== 'STANDARD');
     enterTest();
     nextQuestion();
   }
@@ -252,16 +253,17 @@
     renderDtabs();
     var chip = $('qChip'); chip.textContent = d.name + ' · ' + d.en; chip.style.background = d.color;
     $('qNum').textContent = 'QUESTION ' + n;
-    var ask = it.ask || (it.d === 'LSN' ? '잘 듣고 물음에 알맞은 답을 고르세요.' : it.p ? '글을 읽고 물음에 알맞은 답을 고르세요.' : '알맞은 답을 고르세요.');
+    var ask = it.ask || (it.d === 'LSN' || it.say ? '잘 듣고 물음에 알맞은 답을 고르세요.' : it.p ? '글을 읽고 물음에 알맞은 답을 고르세요.' : '알맞은 답을 고르세요.');
     $('qAsk').textContent = ask;
     var qt = $('qText'); qt.textContent = it.q; qt.classList.toggle('pic', isPic(it.q));
     var hasP = !!it.p;
     $('passage').hidden = !hasP; $('qWrap').classList.toggle('has-passage', hasP);
     if (hasP) $('passageText').textContent = IVY.passages[it.p];
 
-    var isL = it.d === 'LSN';
+    var isL = it.d === 'LSN' || !!it.say;
     $('listenBox').hidden = !isL;
     if (isL) updatePlays();
+    if (it.kid && view.plays === 0) setTimeout(function () { if (view && view.item === it && view.plays === 0) $('listenBtn').click(); }, 600);
 
     var pics = view.opts.every(isPic);
     var box = $('options'); box.innerHTML = ''; box.classList.toggle('pics', pics);
@@ -343,7 +345,7 @@
     $('resumeBox').hidden = false;
     $('resumeBtn').onclick = function () {
       who = p.who; S = p.S;
-      document.body.classList.toggle('young', who.grade.form === 'SHORT');
+      document.body.classList.toggle('young', who.grade.form !== 'STANDARD');
       enterTest();
       var it = p.view && itemById(p.view.id);
       if (it && S.pending) { view = { item: it, opts: p.view.opts, plays: p.view.plays, shownAt: Date.now() }; renderQuestion(); }
@@ -422,6 +424,7 @@
     var dg = '';
     C.domains.forEach(function (dm) {
       var x = sc.domains[dm.id];
+      if (x.na) return;
       dg += '<div class="dcard2" style="--c:' + dm.color + '">' +
         '<div class="dc-top"><span class="di">' + IVY.icon(dm.icon) + '</span><div><b>' + dm.name + '</b><small>' + dm.en + '</small></div>' +
         '<div class="dc-score"><b>' + Math.round(x.score) + '</b><small>/100</small></div></div>' +
@@ -452,10 +455,10 @@
     r.answers.forEach(function (a) {
       if (a.skipped) { rows += '<tr class="skip"><td>' + a.order + '</td><td>' + DOM[a.d].name + '</td><td colspan="7">조기 종료로 풀지 않음 (틀린 것으로 계산)</td></tr>'; return; }
       var it = itemById(a.id) || {};
-      var qt = it.d === 'LSN' ? '[듣기] ' + (typeof it.say === 'string' ? it.say : (it.say || []).map(function (l) { return l.who + ': ' + l.t; }).join(' / ')) + ' → ' + it.q : it.q;
+      var qt = it.say ? '[듣기] ' + (typeof it.say === 'string' ? it.say : (it.say || []).map(function (l) { return l.who + ': ' + l.t; }).join(' / ')) + ' → ' + it.q : it.q;
       rows += '<tr><td>' + a.order + '</td><td>' + DOM[a.d].name + '</td><td>L' + a.lv + '</td><td class="qcell">' + esc(qt) + '</td><td>' + esc(a.picked) + '</td><td>' + esc(a.answer) + '</td><td class="' + (a.correct ? 'ok">○' : 'no">✕') + '</td><td>' + a.sec + '초</td><td>' + (a.d === 'LSN' ? a.plays + '번' : '-') + '</td></tr>';
     });
-    rows += '<tr class="ref"><td colspan="9">참고용 정답 점수(v2.2 방식, 반 배정에는 안 씀): ' + C.domains.map(function (dm) { return dm.name + ' ' + sc.domains[dm.id].refScore; }).join(' · ') + ' · 점수 기준 ' + C.scoringVersion + '</td></tr>';
+    rows += '<tr class="ref"><td colspan="9">참고용 정답 점수(v2.2 방식, 반 배정에는 안 씀): ' + C.domains.filter(function (dm) { return !sc.domains[dm.id].na; }).map(function (dm) { return dm.name + ' ' + sc.domains[dm.id].refScore; }).join(' · ') + ' · 점수 기준 ' + C.scoringVersion + '</td></tr>';
     $('detailTable').innerHTML = rows;
     $('disclaimer').textContent = '※ ' + C.disclaimer + ' 점수 구간과 AR 범위는 시범 운영에서 NELT 결과와 비교해 고쳐 나갈 예정입니다.';
   }
@@ -503,7 +506,7 @@
 
   /* ---------- 학부모용 A4 결과지 ---------- */
   function analysis(sc) {
-    var list = C.domains.map(function (dm) { return { dm: dm, x: sc.domains[dm.id] }; });
+    var list = C.domains.filter(function (dm) { return !sc.domains[dm.id].na; }).map(function (dm) { return { dm: dm, x: sc.domains[dm.id] }; });
     var sorted = list.slice().sort(function (a, b) { return b.x.score - a.x.score; });
     var avg = list.reduce(function (t, o) { return t + o.x.score; }, 0) / list.length;
     var strong = sorted.filter(function (o) { return !o.x.early && o.x.score >= Math.max(50, avg); }).slice(0, 2);
@@ -628,7 +631,7 @@
       (w.name ? '이름: ' + w.name : '학생 번호: ' + w.no) + ' (' + r.grade + ', ' + C.forms[r.form].name + ')\n' +
       '종합 지수: ' + Math.round(sc.total) + '점 → 추천 반: ' + sc.level.cls + ', 학년 레벨 ' + sc.glName + ' (AR 약 ' + sc.AR.toFixed(1) + ', ' + sc.gradeEq + ')\n' +
       '예상 읽기 수준: 약 ' + fmtL(sc.L) + ' · AR 범위: ' + sc.level.ar + ' (내부 참고용 추정치)\n' +
-      '영역: ' + C.domains.map(function (dm) { return dm.name + ' ' + Math.round(sc.domains[dm.id].score); }).join(' · ');
+      '영역: ' + C.domains.filter(function (dm) { return !sc.domains[dm.id].na; }).map(function (dm) { return dm.name + ' ' + Math.round(sc.domains[dm.id].score); }).join(' · ');
     (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(
       function () { toast('결과를 복사했어요. 문자나 카톡에 붙여 넣으세요.'); },
       function () { window.prompt('아래 글을 복사하세요', text); });

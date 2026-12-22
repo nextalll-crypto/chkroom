@@ -192,3 +192,32 @@ IVY.items = [
   {id: "LE04", d: "LSN", lv: 5, say: [{who: "A", t: "Excuse me, I bought this sweater yesterday, but it's too small."}, {who: "B", t: "I'm sorry. Would you like a larger size or your money back?"}, {who: "A", t: "A larger size, please."}], q: "What does the customer want?", opts: ["to exchange it for a bigger size", "to get a refund", "to buy another sweater", "to return it without a receipt"]},
   {id: "LE05", d: "LSN", lv: 5, say: "Our class will plant trees by the river next Saturday. If it rains, the event will be moved to Sunday. Please wear comfortable clothes and bring gloves.", q: "What will happen if it rains on Saturday?", opts: ["The event will move to Sunday.", "The event will be canceled.", "Students will plant trees inside.", "Students should bring umbrellas."]},
 ];
+
+/* 유아부(KIDS) 전용 문항: 글을 몰라도 듣고 그림·글자를 고르게 만든 문제.
+   kid:true 문항은 유아부 시험에만 나오고, 초등 이상 시험에는 나오지 않습니다. */
+IVY.items = IVY.items.concat([
+  {id: "KV01", d: "VOC", lv: 1, kid: true, ask: "잘 듣고 알맞은 그림을 고르세요.", say: "cat", q: "어떤 동물일까요?", opts: ["🐱", "🐶", "🐟", "🐦"]},
+  {id: "KV02", d: "VOC", lv: 1, kid: true, ask: "잘 듣고 알맞은 그림을 고르세요.", say: "ball", q: "무엇을 들었나요?", opts: ["⚽", "🎈", "🚗", "🧸"]},
+  {id: "KV03", d: "VOC", lv: 1, kid: true, ask: "잘 듣고 알맞은 그림을 고르세요.", say: "fish", q: "어떤 동물일까요?", opts: ["🐟", "🐱", "🐸", "🐝"]},
+  {id: "KV04", d: "VOC", lv: 1, kid: true, ask: "잘 듣고 알맞은 그림을 고르세요.", say: "car", q: "무엇을 들었나요?", opts: ["🚗", "🚌", "🚲", "✈️"]},
+  {id: "KV05", d: "VOC", lv: 1, kid: true, ask: "잘 듣고 알맞은 그림을 고르세요.", say: "banana", q: "어떤 과일일까요?", opts: ["🍌", "🍎", "🍇", "🍓"]},
+  {id: "KV06", d: "VOC", lv: 1, kid: true, ask: "잘 듣고 알맞은 그림을 고르세요.", say: "sun", q: "무엇을 들었나요?", opts: ["☀️", "🌙", "⭐", "☁️"]},
+  {id: "KV07", d: "VOC", lv: 1, kid: true, ask: "잘 듣고 알맞은 그림을 고르세요.", say: "milk", q: "무엇을 들었나요?", opts: ["🥛", "🍞", "🍪", "🧃"]},
+  {id: "KV08", d: "VOC", lv: 1, kid: true, ask: "잘 듣고 알맞은 그림을 고르세요.", say: "duck", q: "어떤 동물일까요?", opts: ["🦆", "🐔", "🐷", "🐮"]},
+  {id: "KV09", d: "VOC", lv: 2, kid: true, ask: "잘 듣고 알맞은 글자를 고르세요.", say: "B", q: "어떤 글자일까요?", opts: ["B", "D", "P", "E"]},
+  {id: "KV10", d: "VOC", lv: 2, kid: true, ask: "잘 듣고 알맞은 글자를 고르세요.", say: "M", q: "어떤 글자일까요?", opts: ["M", "N", "W", "H"]},
+  {id: "KV11", d: "VOC", lv: 2, kid: true, ask: "잘 듣고 알맞은 색을 고르세요.", say: "red", q: "어떤 색일까요?", opts: ["🔴", "🔵", "🟢", "🟡"]},
+  {id: "KV12", d: "VOC", lv: 2, kid: true, ask: "잘 듣고 알맞은 숫자를 고르세요.", say: "two", q: "몇일까요?", opts: ["2", "3", "5", "7"]},
+  {id: "KV13", d: "VOC", lv: 2, kid: true, ask: "잘 듣고 알맞은 색을 고르세요.", say: "blue", q: "어떤 색일까요?", opts: ["🔵", "🔴", "🟡", "🟢"]},
+  {id: "KV14", d: "VOC", lv: 2, kid: true, ask: "잘 듣고 알맞은 글자를 고르세요.", say: "S", q: "어떤 글자일까요?", opts: ["S", "C", "Z", "X"]},
+  {id: "KL01", d: "LSN", lv: 1, kid: true, ask: "잘 듣고 알맞은 그림을 고르세요.", say: "Clap your hands.", q: "무엇을 하라고 했나요?", opts: ["👏", "👋", "🦶", "👀"]},
+  {id: "KL02", d: "LSN", lv: 1, kid: true, ask: "잘 듣고 알맞은 그림을 고르세요.", say: "I see a dog.", q: "무엇을 보았나요?", opts: ["🐶", "🐱", "🐰", "🐻"]},
+  {id: "KL03", d: "LSN", lv: 1, kid: true, ask: "잘 듣고 알맞은 그림을 고르세요.", say: "Touch your nose.", q: "어디를 만지라고 했나요?", opts: ["👃", "👂", "👀", "👄"]},
+  {id: "KL04", d: "LSN", lv: 1, kid: true, ask: "잘 듣고 알맞은 그림을 고르세요.", say: "It is raining.", q: "날씨가 어떤가요?", opts: ["🌧️", "☀️", "❄️", "🌈"]},
+  {id: "KL05", d: "LSN", lv: 1, kid: true, ask: "잘 듣고 알맞은 그림을 고르세요.", say: "I like apples.", q: "무엇을 좋아하나요?", opts: ["🍎", "🍌", "🍇", "🍉"]},
+  {id: "KL06", d: "LSN", lv: 2, kid: true, ask: "잘 듣고 알맞은 그림을 고르세요.", say: "I have three apples.", q: "사과가 몇 개 있나요?", opts: ["🍎🍎🍎", "🍎", "🍎🍎", "🍎🍎🍎🍎"]},
+  {id: "KL07", d: "LSN", lv: 2, kid: true, ask: "잘 듣고 알맞은 그림을 고르세요.", say: "Let's go to sleep.", q: "무엇을 하러 가나요?", opts: ["🛌", "🍽️", "🛁", "⚽"]},
+  {id: "KL08", d: "LSN", lv: 2, kid: true, ask: "잘 듣고 알맞은 그림을 고르세요.", say: "This is my mom.", q: "누구일까요?", opts: ["👩", "👨", "👶", "👵"]},
+  {id: "KL09", d: "LSN", lv: 2, kid: true, ask: "잘 듣고 알맞은 그림을 고르세요.", say: "I want ice cream.", q: "무엇을 먹고 싶나요?", opts: ["🍦", "🍕", "🍔", "🍩"]},
+  {id: "KL10", d: "LSN", lv: 2, kid: true, ask: "잘 듣고 알맞은 그림을 고르세요.", say: "The bird can fly.", q: "날 수 있는 것은?", opts: ["🐦", "🐟", "🐢", "🐌"]}
+]);
