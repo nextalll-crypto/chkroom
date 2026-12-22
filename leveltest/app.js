@@ -63,7 +63,7 @@
     });
   });
 
-  $('roleMember').addEventListener('click', function () { show('member'); setTimeout(function () { $('memberNo').focus(); }, 300); });
+  $('roleMember').addEventListener('click', function () { show('member'); setTimeout(function () { $('memberName').focus(); }, 300); });
   $('roleTrial').addEventListener('click', function () { show('trial'); setTimeout(function () { $('trialName').focus(); }, 300); });
   $('topAdmin').addEventListener('click', function () { toast('선생님 관리 화면은 다음 단계에서 만들어요.'); });
   $('heroStart').addEventListener('click', function () { $('roleBlock').scrollIntoView({ behavior: 'smooth' }); });
@@ -74,15 +74,13 @@
 
   function formError(id, msg) { var el = $(id); el.textContent = msg; el.hidden = !msg; }
 
-  ['memberNo', 'memberPin'].forEach(function (id) { $(id).addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); }); });
   $('memberForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    var no = $('memberNo').value.trim(), pin = $('memberPin').value.trim();
-    if (no.length < 3) return formError('memberError', '학생 번호를 넣어 주세요.');
-    if (!/^\d{4}$/.test(pin)) return formError('memberError', '비밀번호 숫자 4자리를 넣어 주세요.');
+    var name = $('memberName').value.trim().replace(/\s+/g, ' ');
+    if (name.length < 2) return formError('memberError', '이름을 넣어 주세요.');
     if (!picked.member) return formError('memberError', '학년을 골라 주세요.');
     formError('memberError', '');
-    who = { kind: 'member', no: no, name: '', grade: picked.member };  // PIN 확인은 Supabase 연결 때 서버에서 함
+    who = { kind: 'member', name: name, grade: picked.member };
     openGuide('member');
   });
 
@@ -108,7 +106,7 @@
     var g = who.grade, form = C.forms[g.form], total = 0;
     $('guideBack').onclick = function () { show(from); };
     $('guideHello').textContent = who.kind === 'member'
-      ? '학생 번호 ' + who.no + ' · ' + g.label
+      ? who.name + ' 학생 · ' + g.label
       : who.name + ' 학생 · ' + g.label + ' · 체험 응시';
     var html = '';
     C.domains.forEach(function (d, i) {
@@ -188,7 +186,7 @@
   var view = null;         // 지금 보이는 문제 { item, opts, plays, shownAt }
   var choice = null, timerId = null;
 
-  function studentKey(w) { return w.kind === 'member' ? 'm:' + w.no : 't:' + w.name + ':' + String(w.phone).replace(/\D/g, ''); }
+  function studentKey(w) { return w.kind === 'member' ? (w.no ? 'm:' + w.no : 'm:' + w.name + ':' + (w.grade && w.grade.id || '')) : 't:' + w.name + ':' + String(w.phone).replace(/\D/g, ''); }
   function itemById(id) { return IVY.items.find(function (x) { return x.id === id; }); }
 
   function startTest() {
@@ -326,7 +324,7 @@
     if (!p || !p.S || p.S.done) return;
     var mins = (Date.now() - p.savedAt) / 60000;
     if (mins > C.resumeMinutes) { store(SAVE_KEY); return; }
-    var w = p.who, name = w.kind === 'member' ? '학생 번호 ' + w.no : w.name + ' 학생';
+    var w = p.who, name = w.name ? w.name + ' 학생' : '학생 번호 ' + w.no;
     $('resumeTitle').textContent = name + '이(가) 풀던 시험이 있어요';
     $('resumeSub').textContent = p.S.answers.length + '문항까지 풀었어요 · ' + Math.round(mins) + '분 전';
     $('resumeBox').hidden = false;
@@ -356,7 +354,7 @@
     store(SAVE_KEY);
     store('ivyLT_seen_' + studentKey(who), S.answers.filter(function (a) { return a.id; }).map(function (a) { return a.id; }));
     var hist = load('ivyLT_history') || [];
-    hist.unshift({ who: who.kind === 'member' ? { kind: 'member', no: who.no } : { kind: 'trial', name: who.name }, grade: r.grade, date: r.date, total: sc.total, cls: sc.level.cls, gl: sc.glName, AR: sc.AR, L: sc.L });
+    hist.unshift({ who: who.kind === 'member' ? { kind: 'member', name: who.name } : { kind: 'trial', name: who.name }, grade: r.grade, date: r.date, total: sc.total, cls: sc.level.cls, gl: sc.glName, AR: sc.AR, L: sc.L });
     store('ivyLT_history', hist.slice(0, 200));
     tellParent({ type: 'ivy-leveltest-result', result: { grade: r.grade, form: r.form, total: sc.total, className: sc.level.cls, gradeLevel: sc.glName, arEstimate: sc.AR, L: sc.L, ar: sc.level.ar, domains: sc.domains } });
     setTimeout(function () { renderResult(r); }, 1300);
@@ -367,7 +365,7 @@
     var an = analysis(r.score);
     var sc = r.score, lv = sc.level, d = new Date(r.date), w = r.who;
     window._ivyLast = r;
-    $('rName').textContent = w.kind === 'member' ? '학생 번호 ' + w.no : w.name + ' 학생';
+    $('rName').textContent = w.name ? w.name + ' 학생' : '학생 번호 ' + w.no;
     $('rMeta').textContent = r.grade + ' · ' + C.forms[r.form].name + ' ' + r.answers.length + '문항 · ' +
       d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() + ' · 소요 ' + Math.max(1, Math.round(r.durationSec / 60)) + '분' + (w.kind === 'trial' ? ' · 체험 응시' : '');
 
@@ -592,7 +590,7 @@
     var r = window._ivyLast; if (!r) return;
     var sc = r.score, w = r.who;
     var text = '[' + C.academyName + ' ' + C.testName + ']\n' +
-      (w.kind === 'member' ? '학생 번호: ' + w.no : '이름: ' + w.name) + ' (' + r.grade + ', ' + C.forms[r.form].name + ')\n' +
+      (w.name ? '이름: ' + w.name : '학생 번호: ' + w.no) + ' (' + r.grade + ', ' + C.forms[r.form].name + ')\n' +
       '종합 지수: ' + Math.round(sc.total) + '점 → 추천 반: ' + sc.level.cls + ', 학년 레벨 ' + sc.glName + ' (AR 약 ' + sc.AR.toFixed(1) + ', ' + sc.gradeEq + ')\n' +
       '예상 읽기 수준: 약 ' + fmtL(sc.L) + ' · AR 범위: ' + sc.level.ar + ' (내부 참고용 추정치)\n' +
       '영역: ' + C.domains.map(function (dm) { return dm.name + ' ' + Math.round(sc.domains[dm.id].score); }).join(' · ');

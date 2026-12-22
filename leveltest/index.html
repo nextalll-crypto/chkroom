@@ -87,7 +87,7 @@
         <div class="block-head">
           <small>STEP 1</small>
           <h2>응시 유형을 선택하세요</h2>
-          <p>아이비 원생은 학생 번호로, 다른 학원·처음 오신 학생은 체험 응시로 시작합니다.</p>
+          <p>아이비 원생은 이름으로, 다른 학원·처음 오신 학생은 체험 응시로 시작합니다.</p>
         </div>
         <div class="role-grid">
           <button type="button" class="role-card" id="roleMember">
@@ -95,11 +95,11 @@
             <span class="role-kicker">REGISTERED STUDENT</span>
             <span class="role-title">아이비 원생</span>
             <ul class="role-list">
-              <li data-icon="check">학생 번호로 바로 시작</li>
+              <li data-icon="check">이름만 넣고 바로 시작</li>
               <li data-icon="check">지난 결과와 성장 기록 비교</li>
               <li data-icon="check">학부모 리포트 자동 발급</li>
             </ul>
-            <span class="role-go">학생 번호로 시작 <span data-icon="arrow"></span></span>
+            <span class="role-go">이름으로 시작 <span data-icon="arrow"></span></span>
           </button>
           <button type="button" class="role-card alt" id="roleTrial">
             <span class="role-icon" data-icon="trial"></span>
@@ -142,24 +142,20 @@
       </div>
     </section>
 
-    <!-- 1-2. 원생: 학생 번호 -->
+    <!-- 1-2. 원생: 이름 -->
     <section class="screen" id="member" hidden>
       <ol class="stepper"><li class="on"><i>1</i><span>응시자 확인</span></li><li class=""><i>2</i><span>시험 안내</span></li><li class=""><i>3</i><span>소리 확인</span></li><li class=""><i>4</i><span>진단</span></li><li class=""><i>5</i><span>결과</span></li></ol>
       <button type="button" class="back-btn" data-back="intro">← 처음으로</button>
       <form class="card form-card" id="memberForm" autocomplete="off">
         <div class="form-icon" data-icon="student"></div>
         <h2>아이비 원생 시작하기</h2>
-        <p class="form-sub">선생님께 받은 학생 번호와 비밀번호를 넣어 주세요.</p>
+        <p class="form-sub">이름과 학년을 넣어 주세요.</p>
         <label class="field">
-          <span>학생 번호</span>
-          <input id="memberNo" class="big-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="예) 20241234" maxlength="12">
-        </label>
-        <label class="field">
-          <span>비밀번호 (숫자 4자리)</span>
-          <input id="memberPin" class="big-input pin" type="password" inputmode="numeric" pattern="[0-9]*" placeholder="••••" maxlength="4" autocomplete="off">
+          <span>이름</span>
+          <input id="memberName" class="big-input" type="text" placeholder="예) 김아이비" maxlength="20" autocomplete="off">
         </label>
         <div class="field">
-          <span>학년 <small class="soft">학생 명단이 연결되면 자동으로 채워져요</small></span>
+          <span>학년</span>
           <div class="grade-grid" data-for="member"></div>
         </div>
         <p class="form-error" id="memberError" hidden></p>
