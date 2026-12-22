@@ -20,7 +20,8 @@ IVY.server = (function () {
     }, function () { var e = new Error('network'); e.code = 'network'; throw e; });
   }
   return {
-    checkMember: function (pw) { return rpc('lt_check_member', { pw: pw }); },
+    checkMember: function (pw, name, grade) { return rpc('lt_member_check', { pw: pw, nm: name, gr: grade }); },
+    adminRosterInfo: function (pw) { return rpc('lt_admin_roster_info', { admin_pw: pw }); },
     saveResult: function (pw, r) { return rpc('lt_save_result', { pw: pw || '', r: r }); },
     adminResults: function (pw) { return rpc('lt_admin_results', { admin_pw: pw, lim: 1000 }); },
     adminDelete: function (pw, id) { return rpc('lt_admin_delete', { admin_pw: pw, rid: id }); },

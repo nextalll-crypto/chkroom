@@ -604,3 +604,6 @@ body.sheet-open{overflow:hidden}
 .tag-trial{background:#fff1e6;color:#c2410c;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700}
 .admin-pw{margin-top:18px}.admin-pw summary{cursor:pointer;font-weight:800}
 .admin-pw-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tag-ok{background:#ecfdf5;color:#047857;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700}
+.tag-warn{background:#fef3c7;color:#b45309;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700}
+.roster-info{margin:0 0 8px;font-size:13px}
