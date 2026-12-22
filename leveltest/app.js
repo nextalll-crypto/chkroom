@@ -18,7 +18,7 @@
   if ('ResizeObserver' in window) new ResizeObserver(sendHeight).observe(document.body);
 
   /* ---------- 공통 ---------- */
-  var SCREENS = ['intro', 'member', 'trial', 'guide', 'sound', 'test', 'loading', 'result'];
+  var SCREENS = ['intro', 'member', 'trial', 'guide', 'sound', 'test', 'loading', 'result', 'admin'];
   function show(id) {
     SCREENS.forEach(function (s) { $(s).hidden = s !== id; });
     $('topProgress').hidden = id !== 'test';
@@ -65,7 +65,7 @@
 
   $('roleMember').addEventListener('click', function () { show('member'); setTimeout(function () { $('memberName').focus(); }, 300); });
   $('roleTrial').addEventListener('click', function () { show('trial'); setTimeout(function () { $('trialName').focus(); }, 300); });
-  $('topAdmin').addEventListener('click', function () { toast('선생님 관리 화면은 다음 단계에서 만들어요.'); });
+  $('topAdmin').addEventListener('click', function () { show('admin'); setTimeout(function () { (adminPw ? $('adminSearch') : $('adminPw')).focus(); }, 300); });
   $('heroStart').addEventListener('click', function () { $('roleBlock').scrollIntoView({ behavior: 'smooth' }); });
   $('heroHow').addEventListener('click', function () { $('howBlock').scrollIntoView({ behavior: 'smooth' }); });
   document.querySelectorAll('[data-back]').forEach(function (b) {
@@ -77,11 +77,22 @@
   $('memberForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var name = $('memberName').value.trim().replace(/\s+/g, ' ');
+    var pw = $('memberPw').value.trim();
     if (name.length < 2) return formError('memberError', '이름을 넣어 주세요.');
     if (!picked.member) return formError('memberError', '학년을 골라 주세요.');
-    formError('memberError', '');
-    who = { kind: 'member', name: name, grade: picked.member };
-    openGuide('member');
+    if (!pw) return formError('memberError', '원생 비밀번호를 넣어 주세요.');
+    var btn = this.querySelector('button[type=submit]'); btn.disabled = true;
+    formError('memberError', '비밀번호를 확인하고 있어요…');
+    IVY.server.checkMember(pw).then(function (ok) {
+      btn.disabled = false;
+      if (!ok) return formError('memberError', '비밀번호가 맞지 않아요. 학원에 물어봐 주세요.');
+      formError('memberError', '');
+      who = { kind: 'member', name: name, grade: picked.member, pw: pw };
+      openGuide('member');
+    }, function () {
+      btn.disabled = false;
+      formError('memberError', '학원 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
+    });
   });
 
   $('trialPhone').addEventListener('input', function () {
@@ -357,7 +368,29 @@
     hist.unshift({ who: who.kind === 'member' ? { kind: 'member', name: who.name } : { kind: 'trial', name: who.name }, grade: r.grade, date: r.date, total: sc.total, cls: sc.level.cls, gl: sc.glName, AR: sc.AR, L: sc.L });
     store('ivyLT_history', hist.slice(0, 200));
     tellParent({ type: 'ivy-leveltest-result', result: { grade: r.grade, form: r.form, total: sc.total, className: sc.level.cls, gradeLevel: sc.glName, arEstimate: sc.AR, L: sc.L, ar: sc.level.ar, domains: sc.domains } });
-    setTimeout(function () { renderResult(r); }, 1300);
+    r.books = IVY.pickBooks(sc, C, IVY.books || [], (who.name || '') + r.date, 8);
+    setTimeout(function () { renderResult(r); sendToAcademy(r); }, 1300);
+  }
+
+  /* 학원 서버에 결과 보내기 (원생=비밀번호 확인, 체험=보호자 동의 확인) */
+  function sendToAcademy(r) {
+    var el = $('saveState'), w = r.who;
+    function state(cls, html) { el.className = 'save-state ' + cls; el.innerHTML = html; el.hidden = false; }
+    state('wait', '학원으로 결과를 보내는 중…');
+    var sc = r.score;
+    var payload = {
+      kind: w.kind, name: w.name, grade: r.grade, phone: w.phone || null, guardian: w.consentBy || null,
+      consent: w.kind === 'trial' ? !!w.consentAt : true, form: r.form, total: sc.total, class_name: sc.level.cls,
+      grade_level: sc.glName, ar: sc.AR, lexile: sc.L, domains: sc, answers: r.answers, books: r.books,
+      duration_sec: r.durationSec, scoring_version: r.scoringVersion
+    };
+    IVY.server.saveResult(w.pw, payload).then(function () {
+      r.saved = true; state('ok', '✓ 학원으로 결과가 전달되었어요.');
+    }, function (e) {
+      state('bad', (e.code === 'bad_password' ? '비밀번호가 바뀌어 학원으로 보내지 못했어요.' : '인터넷 문제로 학원으로 보내지 못했어요.') +
+        ' <button type="button" class="link-btn" id="saveRetry">다시 보내기</button> · 안 되면 이 화면을 사진으로 찍어 학원에 보내 주세요.');
+      $('saveRetry').onclick = function () { sendToAcademy(r); };
+    });
   }
 
   function renderResult(r) {
@@ -600,6 +633,84 @@
   });
 
   $('againBtn').addEventListener('click', function () { location.href = location.pathname + location.search; });
+
+  /* ---------- 5. 선생님 화면 (관리자) ---------- */
+  var adminPw = null, adminRows = [];
+  function rowToResult(x) {
+    var sc = x.domains || {};
+    sc.level = C.levels.find(function (l) { return l.cls === x.class_name; }) || sc.level || C.levels[C.levels.length - 1];
+    var g = C.grades.find(function (gg) { return gg.label === x.grade; });
+    return {
+      who: { kind: x.kind, name: x.name, phone: x.phone, consentBy: x.guardian, grade: g },
+      grade: x.grade, form: x.form || (g && g.form) || 'STANDARD', date: x.created_at,
+      durationSec: x.duration_sec || 0, score: sc, answers: x.answers || [], books: x.books, scoringVersion: x.scoring_version
+    };
+  }
+  function fmtDate(t) { var d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function adminFiltered() {
+    var q = $('adminSearch').value.trim(), k = $('adminKind').value;
+    return adminRows.filter(function (x) { return (!q || x.name.indexOf(q) >= 0) && (!k || x.kind === k); });
+  }
+  function drawAdmin() {
+    var rows = adminFiltered();
+    $('adminCount').textContent = rows.length + '건' + (rows.length !== adminRows.length ? ' (전체 ' + adminRows.length + '건)' : '');
+    $('adminTable').innerHTML = '<thead><tr><th>날짜</th><th>이름</th><th>구분</th><th>학년</th><th>추천 반</th><th>학년 레벨</th><th>AR</th><th>종합</th><th>어휘</th><th>듣기</th><th>문법</th><th>독해</th><th>연락처 · 보호자</th><th></th></tr></thead><tbody>' +
+      (rows.length ? rows.map(function (x) {
+        var dm = (x.domains && x.domains.domains) || {};
+        function d(id) { return dm[id] ? Math.round(dm[id].score) : '-'; }
+        return '<tr><td>' + esc(fmtDate(x.created_at)) + '</td><td class="nm">' + esc(x.name) + '</td><td>' + (x.kind === 'member' ? '원생' : '<span class="tag-trial">체험</span>') + '</td><td>' + esc(x.grade) + '</td>' +
+          '<td>' + esc(x.class_name) + '</td><td>' + esc(x.grade_level || '-') + '</td><td>' + (x.ar != null ? Number(x.ar).toFixed(1) : '-') + '</td><td><b>' + (x.total != null ? Math.round(x.total) : '-') + '</b></td>' +
+          '<td>' + d('VOC') + '</td><td>' + d('LSN') + '</td><td>' + d('GRM') + '</td><td>' + d('RDG') + '</td>' +
+          '<td>' + esc(x.phone || '') + (x.guardian ? ' · ' + esc(x.guardian) : '') + '</td>' +
+          '<td class="acts"><button type="button" class="link-btn" data-sheet="' + x.id + '">결과지</button> <button type="button" class="link-btn del" data-del="' + x.id + '">삭제</button></td></tr>';
+      }).join('') : '<tr><td colspan="14" class="muted">아직 모인 결과가 없어요.</td></tr>') + '</tbody>';
+  }
+  function loadAdmin() {
+    $('adminCount').textContent = '불러오는 중…';
+    return IVY.server.adminResults(adminPw).then(function (rows) {
+      adminRows = rows || []; $('adminLogin').hidden = true; $('adminPanel').hidden = false; drawAdmin();
+    }, function (e) {
+      adminPw = null; $('adminPanel').hidden = true; $('adminLogin').hidden = false;
+      formError('adminError', e.code === 'bad_password' ? '관리자 비밀번호가 맞지 않아요.' : '학원 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.');
+    });
+  }
+  $('adminLogin').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pw = $('adminPw').value.trim(); if (!pw) return formError('adminError', '관리자 비밀번호를 넣어 주세요.');
+    formError('adminError', ''); adminPw = pw; $('adminPw').value = ''; loadAdmin();
+  });
+  $('adminSearch').addEventListener('input', drawAdmin);
+  $('adminKind').addEventListener('change', drawAdmin);
+  $('adminReload').addEventListener('click', loadAdmin);
+  $('adminTable').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var id = +(b.getAttribute('data-sheet') || b.getAttribute('data-del'));
+    var x = adminRows.find(function (r) { return r.id === id; }); if (!x) return;
+    if (b.hasAttribute('data-sheet')) { window._ivyLast = rowToResult(x); openSheet(); return; }
+    if (b.getAttribute('data-sure') !== '1') { b.setAttribute('data-sure', '1'); b.textContent = '정말 삭제?'; setTimeout(function () { b.removeAttribute('data-sure'); b.textContent = '삭제'; }, 4000); return; }
+    IVY.server.adminDelete(adminPw, id).then(function () { adminRows = adminRows.filter(function (r) { return r.id !== id; }); drawAdmin(); toast(x.name + ' 결과를 지웠어요.'); },
+      function () { toast('지우지 못했어요. 다시 해 주세요.'); });
+  });
+  $('adminCopy').addEventListener('click', function () {
+    var head = ['날짜', '이름', '구분', '학년', '추천 반', '학년 레벨', 'AR', '종합', '어휘', '듣기', '문법', '독해', '연락처', '보호자'];
+    var lines = [head.join('\t')].concat(adminFiltered().map(function (x) {
+      var dm = (x.domains && x.domains.domains) || {};
+      function d(id) { return dm[id] ? Math.round(dm[id].score) : ''; }
+      return [new Date(x.created_at).toLocaleString('ko-KR'), x.name, x.kind === 'member' ? '원생' : '체험', x.grade, x.class_name, x.grade_level || '',
+        x.ar != null ? Number(x.ar).toFixed(1) : '', x.total != null ? Math.round(x.total) : '', d('VOC'), d('LSN'), d('GRM'), d('RDG'), x.phone || '', x.guardian || ''].join('\t');
+    }));
+    (navigator.clipboard ? navigator.clipboard.writeText(lines.join('\n')) : Promise.reject()).then(
+      function () { toast('표를 복사했어요. 엑셀에 붙여 넣으세요.'); }, function () { toast('복사하지 못했어요.'); });
+  });
+  $('pwSave').addEventListener('click', function () {
+    var which = $('pwWhich').value, np = $('pwNew').value.trim();
+    if (np.length < 4) return toast('새 비밀번호는 4자 이상으로 해 주세요.');
+    IVY.server.adminSetPassword(adminPw, which, np).then(function () {
+      $('pwNew').value = '';
+      if (which === 'admin') adminPw = np;
+      toast((which === 'admin' ? '관리자' : '원생') + ' 비밀번호를 바꿨어요.');
+    }, function () { toast('바꾸지 못했어요. 다시 해 주세요.'); });
+  });
 
   show('intro');
   checkResume();
