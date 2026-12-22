@@ -579,3 +579,28 @@ body.sheet-open{overflow:hidden}
 .gl.on{background:var(--brand);color:#fff;box-shadow:0 6px 14px -6px var(--brand)}
 @media (max-width:560px){.gl{font-size:9.5px;padding:5px 0}}
 .s-gl{margin:6px 0 0!important}.s-gl .gl{font-size:9.5px;padding:3px 0}
+
+/* 학원 서버 저장 표시 */
+.save-state{margin-top:8px;font-size:13px;font-weight:700;border-radius:10px;padding:6px 10px;display:inline-block}
+.save-state.wait{background:#f1f5f9;color:#64748b}
+.save-state.ok{background:#ecfdf5;color:#047857}
+.save-state.bad{background:#fff1e6;color:#c2410c}
+.save-state .link-btn{font-weight:800}
+@media print{.save-state{display:none!important}}
+
+/* 선생님 화면 */
+#admin .form-card{max-width:520px;margin:0 auto}
+.admin-card{padding:22px}
+.admin-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.admin-head h2{margin:0;font-size:22px}.admin-head h2 small{font-size:14px;color:var(--muted);font-weight:600;margin-left:6px}
+.admin-tools{display:flex;flex-wrap:wrap;gap:8px}
+.admin-tools input,.admin-tools select,.admin-pw-row input,.admin-pw-row select{font:inherit;font-size:16px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;min-height:44px}
+.admin-scroll{overflow-x:auto}
+.admin-table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+.admin-table th{text-align:left;font-size:12px;color:var(--muted);border-bottom:1.5px solid var(--line);padding:8px}
+.admin-table td{border-bottom:1px solid var(--line);padding:8px}
+.admin-table td.nm{font-weight:800}
+.admin-table .acts .del{color:#c2410c}
+.tag-trial{background:#fff1e6;color:#c2410c;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700}
+.admin-pw{margin-top:18px}.admin-pw summary{cursor:pointer;font-weight:800}
+.admin-pw-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
