@@ -6,7 +6,8 @@ var IVY = window.IVY = window.IVY || {};
 
 IVY.config = {
   academyName: '아이비어학원',
-  testName: '영어 레벨테스트',
+  testName: '영어 나침반',              // 화면 이름: 아이비 영어 나침반 (다른 학원이 쓰면 학원 이름만 바꿈)
+  tagline: '우리 아이 영어, 지금 어디쯤일까요? 딱 맞는 반과 책을 찾아 드려요.',
   scoringVersion: 'v2.3',
 
   /* 영역과 출제 순서: 어휘 → 듣기 → 문법 → 독해 (순서를 바꾸려면 줄 순서만 바꾸면 됨) */
