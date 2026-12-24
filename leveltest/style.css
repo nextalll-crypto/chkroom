@@ -426,7 +426,7 @@ body.young .passage-text{font-size:22px}
 .sum-val b{font-size:56px;font-weight:900;letter-spacing:-.03em;line-height:1}
 .sum-val span{font-size:12px;color:var(--muted);margin-top:4px}
 .sum-main .class-name{font-size:44px}
-.sum-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 26px}
+.sum-facts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0 26px}
 .sum-facts div{background:var(--bg);border-radius:14px;padding:12px 14px}
 .sum-facts small{display:block;color:var(--muted);font-size:12px;font-weight:700}
 .sum-facts b{font-size:20px;font-weight:800}.sum-facts b.sm{font-size:15px}
@@ -512,7 +512,7 @@ body.sheet-open{overflow:hidden}
 .s-dom{width:100%;border-collapse:collapse;font-size:12px}
 .s-dom th{font-size:10.5px;color:#7a7f9a;font-weight:700;text-align:left;padding:4px 6px;border-bottom:2px solid #e7e7f2}
 .s-dom td{padding:4px 6px;border-bottom:1px solid #eeeef6;vertical-align:middle}
-.s-dom td b{display:block;font-size:13px}.s-dom td small{font-size:10px;color:#7a7f9a}
+.s-dom td b{display:inline;font-size:13px;margin-right:6px}.s-dom td small{font-size:10px;color:#7a7f9a}
 .s-dom td.num{font-size:17px;font-weight:900}
 .s-dom .w{width:34%}
 .s-bar{height:10px;background:#f0f0f7;border-radius:99px;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -609,3 +609,38 @@ body.sheet-open{overflow:hidden}
 .tag-ok{background:#ecfdf5;color:#047857;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700}
 .tag-warn{background:#fef3c7;color:#b45309;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700}
 .roster-info{margin:0 0 8px;font-size:13px}
+
+/* 학습 안내 (결과 화면 · 결과지) */
+.guide .g-goal{background:var(--bg,#f5f5fc);border-radius:14px;padding:12px 16px;margin-bottom:12px}
+.guide .g-goal small{display:block;font-size:12px;font-weight:800;color:var(--muted,#7a7f9a)}
+.guide .g-goal b{display:block;font-size:17px;font-weight:800;line-height:1.5}
+.guide .g-meta{display:inline-block;margin-top:4px;font-size:13px;color:#5b56e8;font-weight:700}
+.guide .g-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+.guide .g-box{border:1px solid #e7e7f2;border-radius:14px;padding:12px 16px}
+.guide h4{margin:0 0 6px;font-size:14px;font-weight:800;color:#3b37b8}
+.guide .g-box h4+ul,.guide .g-box ul+h4{margin-top:0}
+.guide .g-box ul+h4{margin-top:10px}
+.guide ul{margin:0;padding-left:18px;line-height:1.65;font-size:14.5px}
+.guide li+li{margin-top:3px}
+.guide p{margin:0;line-height:1.65;font-size:14.5px}
+.guide .g-next{margin-top:12px;font-size:14px;background:#fff7e8;border-radius:12px;padding:10px 14px}
+.guide .g-next b{color:#d97706;margin-right:4px}
+@media (max-width:720px){.guide .g-grid{grid-template-columns:1fr}}
+/* 결과지(A4)용 작게 */
+.s-guide .g-goal{padding:7px 12px;margin-bottom:6px;border-radius:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.s-guide .g-goal small{font-size:10px}.s-guide .g-goal b{font-size:13px;line-height:1.4}.s-guide .g-meta{font-size:11px;margin-top:2px}
+.s-guide .g-grid{gap:8px;grid-template-columns:1.2fr 1fr}
+.s-guide .g-box{padding:7px 12px;border-radius:10px}
+.s-guide h4{font-size:11.5px;margin-bottom:3px}.s-guide .g-box ul+h4{margin-top:6px}
+.s-guide ul{font-size:11.5px;line-height:1.5;padding-left:15px}.s-guide li+li{margin-top:1px}
+.s-guide p{font-size:11.5px;line-height:1.5}
+.s-guide .g-next{margin-top:6px;font-size:11.5px;padding:6px 12px;border-radius:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.s-early-note{margin:4px 0 0;font-size:11px;color:#a15c00;background:#fff8e6;border-radius:6px;padding:4px 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* 결과지 한 장 맞춤 (학습 안내 추가 뒤) */
+.a4 .s-pt{padding:4px 10px;margin-bottom:4px;font-size:11.5px;line-height:1.45}
+.a4 .s-sum{padding:6px 14px}
+.s-guide .g-goal{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:6px 12px}
+.s-guide .g-goal small{display:inline}
+.s-guide ul{line-height:1.42}.s-guide p{line-height:1.42}
+.s-guide .g-box{padding:6px 11px}
+.report .guide-card{justify-self:stretch;width:auto;max-width:none;margin-left:0;margin-right:0}
