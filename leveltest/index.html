@@ -352,17 +352,15 @@
             <div class="sum-val"><b id="rTotal">0</b><span>종합 지수 / 100</span></div>
           </div>
           <div class="sum-main">
-            <div class="card-label">추천 반</div>
+            <div class="card-label">학년 레벨</div>
             <div class="class-name" id="rClass"></div>
             <div class="class-en" id="rClassEn"></div>
             <div class="sum-facts">
               <div><small>예상 읽기 수준</small><b id="rL"></b><em id="rLBand"></em></div>
               <div><small>AR 수준 (추정)</small><b id="rAR"></b><em id="rARnote"></em></div>
-              <div><small>수업 중심</small><b id="rFocus" class="sm"></b></div>
             </div>
             <div class="gl-label">학년 레벨 <small>AR 지수 = 미국 학년 기준 · 이 시험은 초6 레벨까지 잽니다</small></div>
             <div class="gl-strip" id="glStrip"></div>
-            <div class="ladder" id="ladder"></div>
           </div>
         </div>
 
@@ -374,9 +372,14 @@
             <div id="strengths"></div>
           </div>
           <div class="card sw">
-            <div class="card-label">보완할 점 · 가정 학습 안내</div>
+            <div class="card-label">보완할 점</div>
             <div id="weaknesses"></div>
           </div>
+        </div>
+
+        <div class="card guide-card">
+          <div class="card-label">학습 안내</div>
+          <div id="resultGuide"></div>
         </div>
 
         <div class="card">
@@ -384,10 +387,6 @@
           <div class="chart" id="chart"></div>
         </div>
 
-        <div class="card books-card">
-          <div class="card-label">추천 도서 <small>AR <span id="rAR2"></span> 범위</small></div>
-          <div class="books-empty" id="books"></div>
-        </div>
 
         <details class="card detail">
           <summary>선생님용 · 문제별 자세히 보기</summary>
