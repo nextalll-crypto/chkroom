@@ -322,6 +322,7 @@
       <p class="hint">
         • <b>빌려줄 때</b>: 학생을 고르고 책 바코드를 찍으면 끝이에요.<br>
         • <b>반납할 때</b>: 학생을 고르지 않아도 돼요. 책 바코드만 찍으면 누가 빌렸는지 찾아서 반납 화면이 나와요.<br>
+        • <b>같은 책이 여러 권일 때</b>: 한 권이 나가 있으면 '빌려주기'와 '반납 받기' 중에서 고르는 단추가 나와요.<br>
         • 학생 카드에 바코드(학생 번호)가 있으면 그걸 찍어도 학생이 골라져요.<br>
         • 바코드 스캐너는 키보드처럼 글자를 넣어 줘서, 위 칸을 한 번 누른 뒤 찍으면 돼요.
       </p>
@@ -369,6 +370,7 @@
         <input id="lib-title" class="wide" placeholder="책 제목" required>
         <input id="lib-level" type="number" step="0.1" min="0" placeholder="책 레벨 BL (예: 3.2)">
         <input id="lib-points" type="number" step="0.1" min="0" placeholder="AR 포인트 (예: 1.0)">
+        <input id="lib-qty" type="number" step="1" min="1" placeholder="권수">
         <button class="btn" type="submit">등록</button>
       </form>
       <div class="msg" id="lib-msg"></div>
@@ -376,7 +378,7 @@
     </div>
     <details class="card">
       <summary>📋 여러 권 한꺼번에 등록</summary>
-      <p class="hint">엑셀에서 <b>바코드, 제목, 레벨, 포인트</b> 순서로 된 칸을 복사해서 붙여 넣으세요. 한 줄에 한 권이에요.</p>
+      <p class="hint">엑셀에서 <b>바코드, 제목, 레벨, 포인트, 권수</b> 순서로 된 칸을 복사해서 붙여 넣으세요. 한 줄에 한 가지예요. 권수를 비우면 1권이에요.</p>
       <textarea class="bulk" id="bulk-text" placeholder="9780064440202, Frog and Toad Together, 2.7, 0.5&#10;9780590432290, Charlotte's Web, 4.4, 5.0"></textarea>
       <button class="btn" id="bulk-btn" type="button" style="margin-top:6px">한꺼번에 등록</button>
       <div class="msg" id="bulk-msg"></div>
@@ -459,7 +461,7 @@ let students = load('rd-students', []);
 let books = load('rd-books', []);
 let srs = load('rd-srs', []);          // SR 진단 기록
 let comments = load('rd-comments', {}); // 월간 리포트 선생님 의견 (학생id|2026-12)
-let lib = load('rd-lib', []);           // 도서관 책 목록 {id, barcode, title, level, points}
+let lib = load('rd-lib', []);           // 도서관 책 목록 {id, barcode, title, level, points, qty(권수, 없으면 1)}
 let loans = load('rd-loans', []);       // 대출 {id, bookId, studentId, out, due, returned}
 let settings = load('rd-settings', { loanDays: 7 });
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -485,6 +487,8 @@ function addDays(dateStr, n) {
 const normCode = c => String(c || '').trim().replace(/\s+/g, '').toUpperCase();
 const activeLoans = () => loans.filter(l => !l.returned);
 const loanOf = bookId => loans.find(l => l.bookId === bookId && !l.returned);
+const outLoans = bookId => loans.filter(l => l.bookId === bookId && !l.returned); // 같은 책 여러 권이면 여러 개
+const bookQty = b => Math.max(1, Number(b.qty) || 1);
 const libBook = id => lib.find(b => b.id === id) || { title: '(지운 책)' };
 const lateDays = l => Math.max(0, daysBetween(l.due, todayStr()));
 const studentSrs = id => srs.filter(r => r.studentId === id).sort((x, y) => x.date.localeCompare(y.date));
@@ -862,14 +866,23 @@ function handleCode(raw) {
     showResult('err', ['❓ 등록되지 않은 바코드예요: ' + code, go]);
     return focusScan();
   }
-  const l = loanOf(b.id);
-  if (l) { showReturn(l); return; }
-  // 3) 빌려주기
   const sid = document.getElementById('loan-student').value;
+  const outs = outLoans(b.id);
+  if (outs.length) {
+    // 고른 학생이 이 책을 갖고 있으면 반납
+    const mine = outs.find(l => l.studentId === sid);
+    if (mine) { showReturn(mine); return; }
+    if (bookQty(b) === 1) { showReturn(outs[0]); return; }
+    showCopies(b, outs, sid); return;
+  }
+  // 3) 빌려주기
   if (!sid) {
     showResult('err', ['"' + b.title + '" 책은 지금 도서관에 있어요.', '빌려주려면 먼저 위에서 학생을 골라 주세요.']);
     return focusScan();
   }
+  lendBook(b, sid);
+}
+function lendBook(b, sid) {
   const s = students.find(x => x.id === sid);
   const nl = { id: newId(), bookId: b.id, studentId: sid, out: todayStr(), due: addDays(todayStr(), Number(settings.loanDays) || 7), returned: '' };
   loans.push(nl); save(); renderAll();
@@ -878,6 +891,32 @@ function handleCode(raw) {
     notes.push('💡 이 책 레벨(' + b.level + ')은 학생 ZPD(' + s.zpdLow + '~' + s.zpdHigh + ') 밖이에요.');
   showResult('ok', notes);
   focusScan();
+}
+// 같은 책이 여러 권이고 그중 일부가 나가 있을 때: 빌려주기인지 반납인지 고르기
+function showCopies(b, outs, sid) {
+  const qty = bookQty(b), left = Math.max(0, qty - outs.length);
+  const btns = [];
+  const add = (text, cls, fn) => {
+    const x = el('button', 'btn' + cls, text);
+    x.type = 'button'; x.style.cssText = 'display:block; width:100%; margin-top:8px; text-align:left';
+    x.addEventListener('click', fn); btns.push(x);
+  };
+  if (sid && left) add('📤 빌려주기: ' + studentName(sid) + ' 학생에게', '', () => lendBook(b, sid));
+  outs.slice().sort((x, y) => x.due.localeCompare(y.due))
+    .forEach(l => add('📥 반납 받기: ' + studentName(l.studentId) + ' 학생 (' + l.out + ' 빌림)', ' orange', () => showReturn(l)));
+  if (sid && !left) add('한 권 더 있는 책이에요. ' + studentName(sid) + ' 학생에게 빌려주기', ' gray', () => lendExtra(b, sid));
+  add('취소', ' gray', () => { resultBox().innerHTML = ''; focusScan(); });
+  showResult('ret', [
+    el('div', 'main', '📚 "' + b.title + '"'),
+    '같은 책이 ' + qty + '권 있고, ' + outs.length + '권이 나가 있어요. 무엇을 할까요?',
+    ...(sid ? [] : [el('div', 'hint', '빌려주려면 먼저 위에서 학생을 고르고 다시 찍어 주세요.')]),
+    ...btns
+  ]);
+}
+// 적힌 권수보다 실제 책이 더 많을 때: 권수를 늘리고 빌려주기
+function lendExtra(b, sid) {
+  b.qty = outLoans(b.id).length + 1;
+  lendBook(b, sid);
 }
 function showReturn(l) {
   const b = libBook(l.bookId);
@@ -889,12 +928,20 @@ function showReturn(l) {
   const scoreLine = el('div'); scoreLine.append(document.createTextNode('AR 퀴즈 점수 % '), score);
   const ok = el('button', 'btn', '반납 완료'); ok.style.marginTop = '8px';
   const cancel = el('button', 'btn gray', '취소'); cancel.style.margin = '8px 0 0 6px';
+  // 다른 학생을 골라 둔 채 찍었으면, 똑같은 책이 한 권 더 있는 경우일 수 있음
+  const sid = document.getElementById('loan-student').value;
+  const more = [];
+  if (b.id && sid && sid !== l.studentId && bookQty(b) === 1) {
+    const x = el('button', 'btn gray', '반납이 아니에요. 같은 책이 한 권 더 있어서 ' + studentName(sid) + ' 학생에게 빌려줘요');
+    x.type = 'button'; x.style.cssText = 'display:block; margin-top:8px; text-align:left';
+    x.addEventListener('click', () => lendExtra(b, sid)); more.push(x);
+  }
   showResult('ret', [
     el('div', 'main', '📥 반납: "' + b.title + '"'),
     studentName(l.studentId) + ' 학생 · ' + l.out + ' 빌림 · 반납일 ' + l.due + (late ? ' · ⚠️ ' + late + '일 늦음' : ''),
     lbl, scoreLine,
     el('div', 'hint', '퀴즈를 아직 안 봤으면 비워 두세요. 나중에 학생 화면에서 넣을 수 있어요.'),
-    ok, cancel
+    ok, cancel, ...more
   ]);
   score.focus();
   const finish = () => {
@@ -981,7 +1028,7 @@ function renderLib() {
   box.innerHTML = '';
   const list = lib.filter(b => !q || b.title.toLowerCase().includes(q) || normCode(b.barcode).toLowerCase().includes(q))
     .sort((a, b) => a.title.localeCompare(b.title));
-  document.getElementById('lib-count').textContent = '모두 ' + lib.length + '권 · 빌려간 책 ' + activeLoans().length + '권' + (q ? ' · 찾은 책 ' + list.length + '권' : '');
+  document.getElementById('lib-count').textContent = '모두 ' + lib.length + '가지 ' + lib.reduce((n, b) => n + bookQty(b), 0) + '권 · 빌려간 책 ' + activeLoans().length + '권' + (q ? ' · 찾은 책 ' + list.length + '가지' : '');
   if (!lib.length) box.appendChild(el('p', 'hint', '아직 등록한 책이 없어요. 아래에서 책을 등록해 주세요.'));
   list.slice(0, 300).forEach(b => {
     const row = el('div', 'row');
@@ -989,33 +1036,46 @@ function renderLib() {
     left.appendChild(el('div', 'main', b.title));
     left.appendChild(el('div', 'small', ['바코드 ' + b.barcode, b.level ? '레벨 ' + b.level : '', b.points ? b.points + '포인트' : ''].filter(Boolean).join(' · ')));
     const right = el('div', 'right');
-    const l = loanOf(b.id);
-    if (l) right.appendChild(el('span', 'pill ' + (lateDays(l) ? 'late' : 'out'), studentName(l.studentId) + ' · ' + l.due + '까지'));
-    else right.appendChild(el('span', 'pill', '있음'));
+    const outs = outLoans(b.id), qty = bookQty(b);
+    if (qty > 1) right.appendChild(el('span', 'pill', qty + '권 중 ' + Math.max(0, qty - outs.length) + '권 있음'));
+    else if (!outs.length) right.appendChild(el('span', 'pill', '있음'));
+    outs.forEach(l => {
+      if (right.childNodes.length) right.appendChild(el('br'));
+      right.appendChild(el('span', 'pill ' + (lateDays(l) ? 'late' : 'out'), studentName(l.studentId) + ' · ' + l.due + '까지'));
+    });
+    const setQty = n => { b.qty = n; save(); renderAll(); };
+    const minus = el('button', 'del', '－'), plus = el('button', 'del', '＋');
+    [minus, plus].forEach(x => { x.style.cssText = 'font-size:1.15em; font-weight:bold; color:var(--accent); padding:4px 8px'; });
+    minus.title = '권수 줄이기'; plus.title = '권수 늘리기';
+    minus.disabled = qty <= Math.max(1, outs.length);
+    if (minus.disabled) minus.style.opacity = '0.3';
+    minus.addEventListener('click', () => setQty(qty - 1));
+    plus.addEventListener('click', () => setQty(qty + 1));
+    const qtyBox = el('span', 'small'); qtyBox.append(minus, document.createTextNode(qty + '권'), plus);
     const del = el('button', 'del', '✕ 삭제');
     armDelete(del, () => {
       if (loanOf(b.id)) { del.textContent = '빌려간 책은 반납 후 지울 수 있어요'; return; }
       lib = lib.filter(x => x.id !== b.id); save(); renderAll();
     });
-    right.appendChild(el('br')); right.appendChild(del);
+    right.appendChild(el('br')); right.appendChild(qtyBox); right.appendChild(del);
     row.append(left, right);
     box.appendChild(row);
   });
-  if (list.length > 300) box.appendChild(el('p', 'hint', '앞의 300권만 보여요. 위 찾기 칸을 써 주세요.'));
+  if (list.length > 300) box.appendChild(el('p', 'hint', '앞의 300가지만 보여요. 위 찾기 칸을 써 주세요.'));
 }
 document.getElementById('lib-search').addEventListener('input', renderLib);
-function addLibBook(barcode, title, level, points) {
+function addLibBook(barcode, title, level, points, qty) {
   const code = normCode(barcode);
   if (!code || !title) return '바코드와 제목을 넣어 주세요.';
-  if (lib.some(b => normCode(b.barcode) === code)) return '바코드 ' + code + '는 이미 등록된 책이에요.';
+  if (lib.some(b => normCode(b.barcode) === code)) return '바코드 ' + code + '는 이미 등록된 책이에요. 같은 책이 더 있으면 책 목록에서 ＋를 눌러 권수를 늘려 주세요.';
   if (students.some(x => normCode(x.no) === code)) return '바코드 ' + code + '는 학생 번호로 쓰이고 있어요.';
-  lib.push({ id: newId(), barcode: code, title: title.trim(), level: level === '' || isNaN(level) ? '' : Number(level), points: points === '' || isNaN(points) ? '' : Number(points) });
+  lib.push({ id: newId(), barcode: code, title: title.trim(), level: level === '' || isNaN(level) ? '' : Number(level), points: points === '' || isNaN(points) ? '' : Number(points), qty: Math.max(1, Math.floor(Number(qty)) || 1) });
   return '';
 }
 document.getElementById('lib-form').addEventListener('submit', e => {
   e.preventDefault();
   const title = document.getElementById('lib-title').value.trim();
-  const err = addLibBook(document.getElementById('lib-barcode').value, title, num('lib-level'), num('lib-points'));
+  const err = addLibBook(document.getElementById('lib-barcode').value, title, num('lib-level'), num('lib-points'), num('lib-qty'));
   const m = document.getElementById('lib-msg');
   if (err) { m.className = 'msg bad'; m.textContent = err; return; }
   save(); e.target.reset(); renderAll();
@@ -1032,7 +1092,7 @@ document.getElementById('bulk-btn').addEventListener('click', () => {
   lines.forEach((line, i) => {
     const parts = line.split(/\t|,/).map(x => x.trim());
     if (i === 0 && /바코드|barcode/i.test(parts[0])) return; // 제목 줄 건너뛰기
-    const err = addLibBook(parts[0], parts[1] || '', parts[2] === undefined || parts[2] === '' ? '' : Number(parts[2]), parts[3] === undefined || parts[3] === '' ? '' : Number(parts[3]));
+    const err = addLibBook(parts[0], parts[1] || '', parts[2] === undefined || parts[2] === '' ? '' : Number(parts[2]), parts[3] === undefined || parts[3] === '' ? '' : Number(parts[3]), parts[4]);
     if (err) errs.push((i + 1) + '번째 줄: ' + err); else ok++;
   });
   save(); renderAll();
@@ -1106,10 +1166,10 @@ document.getElementById('sr-csv-btn').addEventListener('click', () => {
   download('SR진단기록_' + todayStr() + '.csv', '\uFEFF' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
 });
 document.getElementById('lib-csv-btn').addEventListener('click', () => {
-  const head = ['바코드', '제목', '레벨', 'AR 포인트', '상태', '빌려간 학생', '반납일'];
+  const head = ['바코드', '제목', '레벨', 'AR 포인트', '권수', '남은 권수', '빌려간 학생', '반납일'];
   const rows = lib.slice().sort((a, b) => a.title.localeCompare(b.title)).map(b => {
-    const l = loanOf(b.id);
-    return [b.barcode, b.title, b.level, b.points, l ? '대출중' : '있음', l ? studentName(l.studentId) : '', l ? l.due : ''];
+    const outs = outLoans(b.id), qty = bookQty(b);
+    return [b.barcode, b.title, b.level, b.points, qty, Math.max(0, qty - outs.length), outs.map(l => studentName(l.studentId)).join(', '), outs.map(l => l.due).join(', ')];
   });
   download('책목록_' + todayStr() + '.csv', '\uFEFF' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
 });
