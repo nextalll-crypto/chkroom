@@ -649,6 +649,6 @@ body.sheet-open{overflow:hidden}
 @media (max-width:600px){
   body:not(.embedded) #test{padding-bottom:84px}
   body:not(.embedded) #test,body:not(.embedded) #questionCard{animation:none!important}
-  body:not(.embedded) #test .q-foot{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);box-shadow:0 -6px 18px -10px rgba(15,23,42,.25)}
+  body:not(.embedded) #test .q-foot{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 18px -10px rgba(15,23,42,.25)}
   body:not(.embedded) #test .q-foot .btn{width:100%}
 }
