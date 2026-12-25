@@ -370,7 +370,8 @@
       score: sc, answers: S.answers, scoringVersion: C.scoringVersion
     };
     store(SAVE_KEY);
-    store('ivyLT_seen_' + studentKey(who), S.answers.filter(function (a) { return a.id; }).map(function (a) { return a.id; }));
+    // 최근 80문항(기본형 두 번치)을 기억해 두고 다음 시험에서 뺌
+    store('ivyLT_seen_' + studentKey(who), S.exclude.concat(S.answers.filter(function (a) { return a.id; }).map(function (a) { return a.id; })).slice(-80));
     var hist = load('ivyLT_history') || [];
     hist.unshift({ who: who.kind === 'member' ? { kind: 'member', name: who.name } : { kind: 'trial', name: who.name }, grade: r.grade, date: r.date, total: sc.total, cls: sc.level.cls, gl: sc.glName, AR: sc.AR, L: sc.L });
     store('ivyLT_history', hist.slice(0, 200));
