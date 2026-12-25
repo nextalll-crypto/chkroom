@@ -206,7 +206,7 @@
   function startTest() {
     var seen = load('ivyLT_seen_' + studentKey(who)) || [];   // 재응시: 지난 시험 문항 빼기
     S = E.create({ config: C, grade: who.grade, exclude: seen });
-    document.body.classList.toggle('young', who.grade.form !== 'STANDARD');
+    document.body.classList.toggle('young', who.grade.form === 'SHORT' || who.grade.form === 'KIDS');
     enterTest();
     nextQuestion();
   }
@@ -348,7 +348,7 @@
     $('resumeBox').hidden = false;
     $('resumeBtn').onclick = function () {
       who = p.who; S = p.S;
-      document.body.classList.toggle('young', who.grade.form !== 'STANDARD');
+      document.body.classList.toggle('young', who.grade.form === 'SHORT' || who.grade.form === 'KIDS');
       enterTest();
       var it = p.view && itemById(p.view.id);
       if (it && S.pending) { view = { item: it, opts: p.view.opts, plays: p.view.plays, shownAt: Date.now() }; renderQuestion(); }
@@ -407,7 +407,7 @@
     return 'AR ' + lo.toFixed(1) + '~' + hi.toFixed(1);
   }
   function guideHTML(sc, sheet) {
-    var g = (C.guides || {})[sc.level.cls];
+    var g = (C.guides || {})[sc.guide || sc.level.cls];
     if (!g) return '<p>' + esc(sc.level.home) + '</p>';
     var li = function (a) { return '<ul>' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; };
     return '<div class="guide' + (sheet ? ' s-guide' : '') + '">' +
@@ -447,7 +447,8 @@
     $('rL').textContent = '약 ' + fmtL(sc.L);
     $('rLBand').textContent = '(' + lv.lLabel + ' 구간)';
     $('rAR').textContent = '약 ' + sc.AR.toFixed(1); $('rARnote').textContent = '미국 학년 기준 읽기 수준';
-    $('glStrip').innerHTML = glStrip(sc.gl);
+    $('glStrip').innerHTML = glStrip(sc.gl, sc.maxGl);
+    $('glMax').textContent = IVY.GRADE_LEVELS[sc.maxGl || 6];
 
     var dg = '';
     C.domains.forEach(function (dm) {
@@ -472,7 +473,7 @@
       return '<div class="sw-item" style="--c:' + o.dm.color + '"><b>' + IVY.icon('target') + o.dm.name + ' ' + Math.round(o.x.score) + '점</b><p>' + o.dm.tip + '</p></div>';
     }).join('') : '<p class="muted">모든 영역이 고르게 높아요. 지금처럼 꾸준히 읽기를 이어 가세요.</p>';
 
-    drawChart(r.answers, S ? S.order : C.domains.map(function (x) { return x.id; }));
+    drawChart(r.answers, S ? S.order : C.domains.map(function (x) { return x.id; }), chartTop(r));
 
     $('resultGuide').innerHTML = guideHTML(sc, false);
 
@@ -485,8 +486,11 @@
     });
     rows += '<tr class="ref"><td colspan="9">참고용 정답 점수(v2.2 방식, 반 배정에는 안 씀): ' + C.domains.filter(function (dm) { return !sc.domains[dm.id].na; }).map(function (dm) { return dm.name + ' ' + sc.domains[dm.id].refScore; }).join(' · ') + ' · 점수 기준 ' + C.scoringVersion + '</td></tr>';
     $('detailTable').innerHTML = rows;
-    $('disclaimer').textContent = '※ ' + (sc.kids ? '유아부 점수는 맞힌 비율입니다. ' : '') + C.disclaimer + ' 점수 구간과 AR 범위는 시범 운영에서 NELT 결과와 비교해 고쳐 나갈 예정입니다.';
+    $('disclaimer').textContent = '※ ' + (sc.kids ? '유아부 점수는 맞힌 비율입니다. ' : '') + scaleNote(r) + C.disclaimer + ' 점수 구간과 AR 범위는 시범 운영에서 NELT 결과와 비교해 고쳐 나갈 예정입니다.';
   }
+
+  function chartTop(r) { return Math.max(5, C.forms[r.form].maxLevel || 5); }
+  function scaleNote(r) { return C.forms[r.form].maxLevel > 5 ? '중등형 점수는 중3 수준을 100점으로 합니다. 초등 시험 점수와 바로 견주지 말고 학년 레벨로 견주세요. ' : ''; }
 
   function countUp(el, to) {
     var t0 = performance.now(), dur = 1200;
@@ -504,11 +508,12 @@
     setTimeout(function () { var a = document.getElementById('ringArc'); if (a) a.style.strokeDashoffset = len * (1 - v / 100); }, 60);
   }
 
-  function chartSVG(answers, order, W) {
+  function chartSVG(answers, order, W, top) {
+    top = top || 5;
     var real = answers.filter(function (a) { return !a.skipped; });
     var H = W < 500 ? 230 : 260, pl = 40, pr = 12, pt = 30, pb = 30, n = real.length;
     var x = function (i) { return pl + (W - pl - pr) * (n <= 1 ? 0.5 : i / (n - 1)); };
-    var y = function (v) { return pt + (H - pt - pb) * (1 - (v - 1) / 4); };
+    var y = function (v) { return pt + (H - pt - pb) * (1 - (v - 1) / (top - 1)); };
     var g = '', start = 0;
     order.forEach(function (id) {
       var cnt = real.filter(function (a) { return a.d === id; }).length; if (!cnt) return;
@@ -517,16 +522,16 @@
         '<text x="' + ((x0 + x1) / 2) + '" y="' + (pt - 8) + '" font-size="12" font-weight="700" fill="' + DOM[id].color + '" text-anchor="middle">' + DOM[id].name + '</text>';
       start += cnt;
     });
-    for (var v = 1; v <= 5; v++) g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#eceaf6"/><text x="' + (pl - 8) + '" y="' + (y(v) + 4) + '" font-size="11" fill="#9a9db6" text-anchor="end">L' + v + '</text>';
+    for (var v = 1; v <= top; v++) g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#eceaf6"/><text x="' + (pl - 8) + '" y="' + (y(v) + 4) + '" font-size="11" fill="#9a9db6" text-anchor="end">L' + v + '</text>';
     g += '<path d="' + real.map(function (a, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(a.lv).toFixed(1); }).join(' ') + '" fill="none" stroke="#c9c7e6" stroke-width="2.5" stroke-linejoin="round"/>';
     real.forEach(function (a, i) {
       g += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(a.lv).toFixed(1) + '" r="' + (W < 500 ? 4.5 : 6) + '" fill="' + (a.correct ? '#10b981' : '#ef4444') + '" stroke="#fff" stroke-width="2"/>';
     });
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="문제 난이도 변화">' + g + '</svg>' +
-      '<div class="legend"><span><b style="color:#10b981">●</b> 맞힘</span><span><b style="color:#ef4444">●</b> 틀림</span><span>가로: 문제 순서 · 세로: 난이도 L1~L5</span></div>';
+      '<div class="legend"><span><b style="color:#10b981">●</b> 맞힘</span><span><b style="color:#ef4444">●</b> 틀림</span><span>가로: 문제 순서 · 세로: 난이도 L1~L' + top + '</span></div>';
   }
-  function drawChart(answers, order) {
-    $('chart').innerHTML = chartSVG(answers, order, Math.round(Math.min(860, Math.max(320, $('chart').clientWidth || 860))));
+  function drawChart(answers, order, top) {
+    $('chart').innerHTML = chartSVG(answers, order, Math.round(Math.min(860, Math.max(320, $('chart').clientWidth || 860))), top);
   }
 
   /* ---------- 학부모용 A4 결과지 ---------- */
@@ -540,11 +545,11 @@
     if (!weak.length) weak = [sorted[sorted.length - 1]].filter(function (o) { return strong.indexOf(o) < 0; });
     return { list: list, strong: strong, weak: weak };
   }
-  /* 학년 레벨 줄: 유치 · 초1~6 · 중1~3 · 고1~3, 지금 레벨 칠하기. 시험이 잴 수 있는 곳은 초6까지 */
-  function glStrip(gl) {
+  /* 학년 레벨 줄: 유치 · 초1~6 · 중1~3 · 고1~3, 지금 레벨 칠하기. 시험이 잴 수 있는 곳은 초등 초6, 중등형 중3까지 */
+  function glStrip(gl, maxGl) {
     return IVY.GRADE_LEVELS.map(function (n, i) {
       var grp = i === 0 ? 'k' : i <= 6 ? 'e' : i <= 9 ? 'm' : 'h';
-      return '<span class="gl ' + grp + (i === gl ? ' on' : i < gl ? ' past' : '') + (i > 6 ? ' out' : '') + '">' + n + '</span>';
+      return '<span class="gl ' + grp + (i === gl ? ' on' : i < gl ? ' past' : '') + (i > (maxGl || 6) ? ' out' : '') + '">' + n + '</span>';
     }).join('');
   }
   function bookPicks(r) {
@@ -595,7 +600,7 @@
       '<section class="s-sum"><div class="s-ring">' + ringSVG(sc.total, lv.color, 120) + '</div>' +
       '<div class="s-cls"><small>학년 레벨</small><b style="color:' + lv.color + '">' + sc.glName + ' 레벨</b><p>' + sc.gradeEq + '</p></div>' +
       '<div class="s-facts"><div><small>예상 읽기 수준</small><b>약 ' + fmtL(sc.L) + '</b><em>' + lv.lLabel + ' 구간</em></div><div><small>AR 수준 (추정)</small><b>약 ' + sc.AR.toFixed(1) + '</b><em>미국 학년 기준 읽기 수준</em></div></div></section>' +
-      '<div class="gl-strip s-gl">' + glStrip(sc.gl) + '</div>' +
+      '<div class="gl-strip s-gl">' + glStrip(sc.gl, sc.maxGl) + '</div>' +
 
       '<h3><span>1</span>영역별 진단 결과</h3><table class="s-dom"><tr><th>영역</th><th>점수</th><th class="w">점수 막대</th><th>도달 난이도</th><th>맞힌 문항</th><th>평가</th></tr>' +
       an.list.map(function (o) {
@@ -615,7 +620,7 @@
 
       '<h3><span>4</span>학습 안내 <small>' + sc.glName + ' 레벨 · AR 약 ' + sc.AR.toFixed(1) + '</small></h3>' + guideHTML(sc, true) +
 
-      '<footer class="s-foot"><p>※ ' + (sc.kids ? '유아부 점수는 맞힌 비율입니다. ' : '') + C.disclaimer + '</p><p>다음 진단은 ' + next.getFullYear() + '년 ' + (next.getMonth() + 1) + '월쯤(' + C.retestMonths + '개월 뒤) 다시 보시면 성장 정도를 비교할 수 있어요.</p>' +
+      '<footer class="s-foot"><p>※ ' + (sc.kids ? '유아부 점수는 맞힌 비율입니다. ' : '') + scaleNote(r) + C.disclaimer + '</p><p>다음 진단은 ' + next.getFullYear() + '년 ' + (next.getMonth() + 1) + '월쯤(' + C.retestMonths + '개월 뒤) 다시 보시면 성장 정도를 비교할 수 있어요.</p>' +
       '<p class="s-addr"><b>' + A.name + '</b> · ' + A.tagline + ' · ' + A.address + '</p></footer></div>';
 
     if (!withDetail) return p1;
@@ -629,7 +634,7 @@
     while (rows.length) {
       var chunk = rows.splice(0, first ? 15 : 28);
       pages += '<div class="a4">' + head +
-        (first ? '<h3><span>5</span>문제 난이도 변화</h3><div class="s-chart">' + chartSVG(r.answers, C.domains.map(function (x) { return x.id; }), 700) + '</div><h3><span>6</span>문제별 결과</h3>' : '<h3><span>6</span>문제별 결과 (이어서)</h3>') +
+        (first ? '<h3><span>5</span>문제 난이도 변화</h3><div class="s-chart">' + chartSVG(r.answers, C.domains.map(function (x) { return x.id; }), 700, chartTop(r)) + '</div><h3><span>6</span>문제별 결과</h3>' : '<h3><span>6</span>문제별 결과 (이어서)</h3>') +
         '<table class="s-detail">' + th + chunk.join('') + '</table></div>';
       first = false;
     }

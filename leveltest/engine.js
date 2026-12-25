@@ -38,7 +38,7 @@ IVY.Engine = (function () {
     var d = s.cur.d, lv = s.cur.level;
     var ex = {}; s.exclude.forEach(function (id) { ex[id] = 1; });
     var cands = bank.filter(function (it) {
-      return it.d === d && !!it.kid === !!s.kidOnly && !s.used[it.id] && !(it.p && s.usedPassages[it.p]);
+      return it.d === d && it.lv <= (s.maxLevel || 5) && !!it.kid === !!s.kidOnly && !s.used[it.id] && !(it.p && s.usedPassages[it.p]);
     });
     if (!cands.length) return null;
     var best = Math.min.apply(null, cands.map(function (it) { return Math.abs(it.lv - lv) + (it.lv > lv ? 0.1 : 0); }));
@@ -70,7 +70,7 @@ IVY.Engine = (function () {
     } else {
       cur.firstWrong = true; cur.sc = 0;
       cur.l1w = item.lv === 1 ? cur.l1w + 1 : 0;
-      if (++cur.sw >= R.downAfter) { cur.level = clamp(cur.level - 1, 1, 5); cur.sw = 0; }
+      if (++cur.sw >= R.downAfter) { cur.level = clamp(cur.level - 1, 1, top); cur.sw = 0; }
       if (cur.l1w >= R.earlyExitWrongAtL1) cur.early = true;
     }
 
@@ -95,7 +95,8 @@ IVY.Engine = (function () {
 
   /* 점수 계산 (기획서 3.2 ~ 3.4) */
   function score(s, C) {
-    var R = C.rules, out = { domains: {}, total: 0 }, wsum = 0;
+    var R = C.rules, out = { domains: {}, total: 0 }, wsum = 0, base = 0;
+    var top = Math.max(5, s.maxLevel || 5);                  // 100점이 되는 난이도: 초등 5, 중등형 7
     C.domains.forEach(function (dm) {
       if (s.counts[dm.id] === 0) { out.domains[dm.id] = { na: true, score: 0, reached: 0, early: false, right: 0, total: 0, refScore: 0 }; return; }
       wsum += dm.weight;
@@ -106,8 +107,9 @@ IVY.Engine = (function () {
       var onLevel = real.filter(function (a) { return a.lv === a.levelAtTime; });
       var last = (onLevel.length >= R.lastN ? onLevel : real).slice(-R.lastN);
       var reached = last.length ? last.reduce(function (t, a) { return t + a.lv + (a.correct ? 0.5 : -0.5); }, 0) / last.length : 1;
-      reached = clamp(reached, 1, 5);
-      var sc = early ? 0 : (reached - 1) / 4 * 100;
+      reached = clamp(reached, 1, top);
+      var sc = early ? 0 : (reached - 1) / (top - 1) * 100;
+      if (!early) base += (reached - 1) / 4 * 100 * dm.weight;   // 학년 레벨은 시험 형태와 상관없이 같은 자(난이도 5 = 100)로 잼
       var right = real.filter(function (a) { return a.correct; });
       var refScore = all.length ? right.reduce(function (t, a) { return t + a.lv; }, 0) / (all.length * 5) * 100 : 0;
       out.domains[dm.id] = { score: Math.round(sc * 10) / 10, reached: Math.round(reached * 100) / 100, early: early,
@@ -115,14 +117,23 @@ IVY.Engine = (function () {
       out.total += sc * dm.weight;
     });
     out.total = Math.round(out.total / (wsum || 1) * 10) / 10;   // 안 본 영역은 빼고 다시 나눔 (유아형)
-    var lvls = C.levels;
+    base = Math.round(base / (wsum || 1) * 10) / 10;
+    out.base = base;
+    out.maxGl = top > 5 ? 9 : 6;                             // 이 시험이 잴 수 있는 가장 높은 학년 레벨 (6=초6, 9=중3)
+    var lvls = C.levels, U = C.upper;
     for (var i = 0; i < lvls.length; i++) {
-      if (out.total >= lvls[i].min) {
-        var top = i === 0 ? 100 : lvls[i - 1].min, row = lvls[i];
-        var t = clamp((out.total - row.min) / (top - row.min), 0, 1);
+      if (base >= lvls[i].min) {
+        var ceil = i === 0 ? 100 : lvls[i - 1].min, row = lvls[i];
+        var t = clamp((base - row.min) / (ceil - row.min), 0, 1);
         out.level = row;
         out.L = Math.round((row.L[0] + t * (row.L[1] - row.L[0])) / 10) * 10;
         if (row.arR) out.AR = Math.round((row.arR[0] + t * (row.arR[1] - row.arR[0])) * 10) / 10;
+        if (U && base > U.min) {                              // 중학교 구간
+          var u = clamp((base - U.min) / (U.max - U.min), 0, 1);
+          out.L = Math.round((U.L[0] + u * (U.L[1] - U.L[0])) / 10) * 10;
+          out.AR = Math.round((U.arR[0] + u * (U.arR[1] - U.arR[0])) * 10) / 10;
+          out.guide = U.guide;
+        }
         out.gradeEq = IVY.arGradeText(out.AR);
         out.gl = IVY.arGradeLevel(out.AR);                     // 학년 레벨: 0=유치, 1~6=초1~6, 7~9=중1~3, 10~12=고1~3
         out.glName = IVY.GRADE_LEVELS[out.gl];
