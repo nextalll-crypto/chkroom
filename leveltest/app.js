@@ -279,6 +279,9 @@
     $('nextBtn').innerHTML = n === total ? '결과 보기 ' + IVY.icon('check') : '다음 문제 ' + IVY.icon('arrow');
     $('timerHint').textContent = '권장 ' + d.sec + '초';
     tick();
+    // 새 문제는 늘 처음부터 보이게: 컴퓨터·태블릿은 맨 위, 휴대폰은 지문(없으면 문제) 시작 자리로
+    var small = window.innerWidth <= 600, first = hasP ? $('passage') : $('questionCard');
+    window.scrollTo(0, small ? Math.max(0, first.getBoundingClientRect().top + window.pageYOffset - 76) : 0);
     var qc = $('questionCard'); qc.style.animation = 'none'; void qc.offsetWidth; qc.style.animation = '';
     sendHeight();
   }
@@ -391,7 +394,7 @@
     IVY.server.saveResult(w.pw, payload).then(function () {
       r.saved = true; state('ok', '✓ 학원으로 결과가 전달되었어요.');
     }, function (e) {
-      state('bad', (e.code === 'bad_password' ? '비밀번호가 바뀌어 학원으로 보내지 못했어요.' : '인터넷 문제로 학원으로 보내지 못했어요.') +
+      state('bad', (e.code === 'bad_password' ? '비밀번호가 바뀌어 학원으로 보내지 못했어요.' : e.code === 'network' ? '인터넷 연결 문제로 학원으로 보내지 못했어요.' : '학원 서버 문제로 결과를 보내지 못했어요.') +
         ' <button type="button" class="link-btn" id="saveRetry">다시 보내기</button> · 안 되면 이 화면을 사진으로 찍어 학원에 보내 주세요.');
       $('saveRetry').onclick = function () { sendToAcademy(r); };
     });
@@ -416,10 +419,21 @@
       '<p class="g-next"><b>다음 단계로 가려면</b> ' + esc(g.next) + '</p></div>';
   }
 
+  /* 유아형은 쉬운 문항(L1~L2)만 있어 지수가 최고 38점이라, 화면과 결과지에는 맞힌 비율로 보여 줌 (저장되는 점수와 레벨은 그대로) */
+  function viewScore(r) {
+    if (r.form !== 'KIDS') return r.score;
+    var v = JSON.parse(JSON.stringify(r.score)), sum = 0, n = 0;
+    C.domains.forEach(function (dm) {
+      var x = v.domains[dm.id]; if (!x || x.na) return;
+      x.score = x.total ? Math.round(x.right / x.total * 100) : 0; sum += x.score; n++;
+    });
+    v.total = n ? Math.round(sum / n) : 0; v.kids = true;
+    return v;
+  }
+
   function renderResult(r) {
     show('result');
-    var an = analysis(r.score);
-    var sc = r.score, lv = sc.level, d = new Date(r.date), w = r.who;
+    var sc = viewScore(r), an = analysis(sc), lv = sc.level, d = new Date(r.date), w = r.who;
     window._ivyLast = r;
     $('rName').textContent = w.name ? w.name + ' 학생' : '학생 번호 ' + w.no;
     $('rMeta').textContent = r.grade + ' · ' + C.forms[r.form].name + ' ' + r.answers.length + '문항 · ' +
@@ -455,7 +469,7 @@
     }).join('');
     $('weaknesses').innerHTML = weak.length ? weak.map(function (o) {
       return '<div class="sw-item" style="--c:' + o.dm.color + '"><b>' + IVY.icon('target') + o.dm.name + ' ' + Math.round(o.x.score) + '점</b><p>' + o.dm.tip + '</p></div>';
-    }).join('') : '<p class="muted">네 영역이 고르게 높아요. 지금처럼 꾸준히 읽기를 이어 가세요.</p>';
+    }).join('') : '<p class="muted">모든 영역이 고르게 높아요. 지금처럼 꾸준히 읽기를 이어 가세요.</p>';
 
     drawChart(r.answers, S ? S.order : C.domains.map(function (x) { return x.id; }));
 
@@ -470,7 +484,7 @@
     });
     rows += '<tr class="ref"><td colspan="9">참고용 정답 점수(v2.2 방식, 반 배정에는 안 씀): ' + C.domains.filter(function (dm) { return !sc.domains[dm.id].na; }).map(function (dm) { return dm.name + ' ' + sc.domains[dm.id].refScore; }).join(' · ') + ' · 점수 기준 ' + C.scoringVersion + '</td></tr>';
     $('detailTable').innerHTML = rows;
-    $('disclaimer').textContent = '※ ' + C.disclaimer + ' 점수 구간과 AR 범위는 시범 운영에서 NELT 결과와 비교해 고쳐 나갈 예정입니다.';
+    $('disclaimer').textContent = '※ ' + (sc.kids ? '유아부 점수는 맞힌 비율입니다. ' : '') + C.disclaimer + ' 점수 구간과 AR 범위는 시범 운영에서 NELT 결과와 비교해 고쳐 나갈 예정입니다.';
   }
 
   function countUp(el, to) {
@@ -552,7 +566,8 @@
     }).join('');
     return head + '<table class="bk-table"><tr><th>#</th><th>책 제목</th><th>ATOS</th><th>퀴즈</th><th>학원 보유</th></tr>' + rows + '</table>';
   }
-  function status(x) {
+  function status(x, kids) {
+    if (kids) return x.score >= 80 ? ['아주 잘해요', '#059669'] : x.score >= 50 ? ['잘하고 있어요', '#2563eb'] : ['이제 시작이에요', '#b45309'];
     if (x.early) return ['기초 다지기', '#c2410c'];
     if (x.score >= 75) return ['우수', '#059669'];
     if (x.score >= 50) return ['보통', '#2563eb'];
@@ -566,7 +581,7 @@
   }
 
   function buildSheet(r, withDetail) {
-    var sc = r.score, lv = sc.level, w = r.who, d = new Date(r.date), A = C.academy, an = analysis(sc);
+    var sc = viewScore(r), lv = sc.level, w = r.who, d = new Date(r.date), A = C.academy, an = analysis(sc);
     var dateStr = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
     var next = new Date(d); next.setMonth(next.getMonth() + C.retestMonths);
     var name = w.kind === 'member' ? (w.name || '학생 번호 ' + w.no) : w.name;
@@ -583,7 +598,7 @@
 
       '<h3><span>1</span>영역별 진단 결과</h3><table class="s-dom"><tr><th>영역</th><th>점수</th><th class="w">점수 막대</th><th>도달 난이도</th><th>맞힌 문항</th><th>평가</th></tr>' +
       an.list.map(function (o) {
-        var st = status(o.x);
+        var st = status(o.x, sc.kids);
         return '<tr><td><b style="color:' + o.dm.color + '">' + o.dm.name + '</b><small>' + o.dm.what + '</small></td><td class="num">' + Math.round(o.x.score) + '</td>' +
           '<td class="w"><div class="s-bar"><i style="width:' + Math.max(2, o.x.score) + '%;background:' + o.dm.color + '"></i></div></td>' +
           '<td>L' + o.x.reached.toFixed(1) + '</td><td>' + o.x.right + ' / ' + o.x.total + '</td><td><span class="s-st" style="--c:' + st[1] + '">' + st[0] + '</span></td></tr>' +
@@ -595,11 +610,11 @@
         return '<p class="s-pt good"><b>' + o.dm.name + '</b> ' + (o.x.score >= 50 ? o.dm.good : '여러 영역 가운데 가장 힘을 낸 영역이에요.') + '</p>';
       }).join('') + '</div><div><h3><span>3</span>보완할 점</h3>' + (an.weak.length ? an.weak.map(function (o) {
         return '<p class="s-pt"><b>' + o.dm.name + '</b> ' + o.dm.tip + '</p>';
-      }).join('') : '<p class="s-pt good">네 영역이 고르게 높아요.</p>') + '</div></div>' +
+      }).join('') : '<p class="s-pt good">모든 영역이 고르게 높아요.</p>') + '</div></div>' +
 
       '<h3><span>4</span>학습 안내 <small>' + sc.glName + ' 레벨 · AR 약 ' + sc.AR.toFixed(1) + '</small></h3>' + guideHTML(sc, true) +
 
-      '<footer class="s-foot"><p>※ ' + C.disclaimer + '</p><p>다음 진단은 ' + next.getFullYear() + '년 ' + (next.getMonth() + 1) + '월쯤(' + C.retestMonths + '개월 뒤) 다시 보시면 성장 정도를 비교할 수 있어요.</p>' +
+      '<footer class="s-foot"><p>※ ' + (sc.kids ? '유아부 점수는 맞힌 비율입니다. ' : '') + C.disclaimer + '</p><p>다음 진단은 ' + next.getFullYear() + '년 ' + (next.getMonth() + 1) + '월쯤(' + C.retestMonths + '개월 뒤) 다시 보시면 성장 정도를 비교할 수 있어요.</p>' +
       '<p class="s-addr"><b>' + A.name + '</b> · ' + A.tagline + ' · ' + A.address + '</p></footer></div>';
 
     if (!withDetail) return p1;
@@ -613,7 +628,7 @@
     while (rows.length) {
       var chunk = rows.splice(0, first ? 15 : 28);
       pages += '<div class="a4">' + head +
-        (first ? '<h3><span>7</span>문제 난이도 변화</h3><div class="s-chart">' + chartSVG(r.answers, C.domains.map(function (x) { return x.id; }), 700) + '</div><h3><span>8</span>문제별 결과</h3>' : '<h3><span>8</span>문제별 결과 (이어서)</h3>') +
+        (first ? '<h3><span>5</span>문제 난이도 변화</h3><div class="s-chart">' + chartSVG(r.answers, C.domains.map(function (x) { return x.id; }), 700) + '</div><h3><span>6</span>문제별 결과</h3>' : '<h3><span>6</span>문제별 결과 (이어서)</h3>') +
         '<table class="s-detail">' + th + chunk.join('') + '</table></div>';
       first = false;
     }
@@ -633,7 +648,7 @@
   /* 결과 복사 / 인쇄 / 처음으로 */
   $('copyBtn').addEventListener('click', function () {
     var r = window._ivyLast; if (!r) return;
-    var sc = r.score, w = r.who;
+    var sc = viewScore(r), w = r.who;
     var text = '[' + C.academyName + ' ' + C.testName + ']\n' +
       (w.name ? '이름: ' + w.name : '학생 번호: ' + w.no) + ' (' + r.grade + ', ' + C.forms[r.form].name + ')\n' +
       '종합 지수: ' + Math.round(sc.total) + '점 → 학년 레벨 ' + sc.glName + ' (AR 약 ' + sc.AR.toFixed(1) + ', ' + sc.gradeEq + ')\n' +
