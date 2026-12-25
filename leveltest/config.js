@@ -8,7 +8,7 @@ IVY.config = {
   academyName: '아이비어학원',
   testName: '영어 내비게이션',              // 화면 이름: 아이비 영어 내비게이션 (다른 학원이 쓰면 학원 이름만 바꿈)
   tagline: '우리 아이 영어, 지금 어디쯤일까요? 딱 맞는 반과 책을 찾아 드려요.',
-  scoringVersion: 'v2.4',
+  scoringVersion: 'v2.5',
 
   /* 영역과 출제 순서: 어휘 → 듣기 → 문법 → 독해 (순서를 바꾸려면 줄 순서만 바꾸면 됨) */
   domains: [
@@ -33,11 +33,12 @@ IVY.config = {
   /* 시험 형태 */
   forms: {
     STANDARD: { name: '기본형', minutes: '30~40분', counts: { VOC: 10, LSN: 8, GRM: 10, RDG: 12 } },
+    MIDDLE:   { name: '중등형', minutes: '약 40분', maxLevel: 7, counts: { VOC: 10, LSN: 8, GRM: 10, RDG: 12 } },   // 난이도 6(중1~중2), 7(중3)까지
     SHORT:    { name: '단축형', minutes: '약 20분', counts: { VOC: 6,  LSN: 6, GRM: 4,  RDG: 8 } },
     KIDS:     { name: '유아형', minutes: '약 10분', kidOnly: true, maxLevel: 2, counts: { VOC: 6, LSN: 6, GRM: 0, RDG: 0 } }  // 듣고 그림 고르기만
   },
 
-  /* 학년: 시험 형태와 시작 난이도 (L1~L5) */
+  /* 학년: 시험 형태와 시작 난이도 (초등 L1~L5, 중등형은 L7까지) */
   grades: [
     { id: 'K',  label: '유아부',       form: 'KIDS',     startLevel: 1 },
     { id: 'E1', label: '초등 1학년',   form: 'SHORT',    startLevel: 1 },
@@ -46,7 +47,9 @@ IVY.config = {
     { id: 'E4', label: '초등 4학년',   form: 'STANDARD', startLevel: 2 },
     { id: 'E5', label: '초등 5학년',   form: 'STANDARD', startLevel: 3 },
     { id: 'E6', label: '초등 6학년',   form: 'STANDARD', startLevel: 3 },
-    { id: 'M1', label: '중학교 1학년', form: 'STANDARD', startLevel: 3 }
+    { id: 'M1', label: '중학교 1학년', form: 'MIDDLE',   startLevel: 3 },
+    { id: 'M2', label: '중학교 2학년', form: 'MIDDLE',   startLevel: 4 },
+    { id: 'M3', label: '중학교 3학년', form: 'MIDDLE',   startLevel: 4 }
   ],
 
   /* 난이도가 바뀌는 규칙 (기획서 3.1) */
@@ -69,6 +72,10 @@ IVY.config = {
     { min: 30, cls: '기초반', home: '그림이 많은 짧은 책을 매일 읽고 들으며 따라 말해 보세요. 기본 동사(go, have, like 등)로 문장 만들기를 연습해요.', en: 'Basic',        color: '#f59e0b', L: [100, 249], lLabel: '100L~249L',  ar: '1.2~1.9', arR: [1.2, 1.9],  focus: '짧은 문장 읽기, 기본 동사' },
     { min: 0,  cls: '입문반', home: '알파벳 소리(파닉스) 노래와 그림 단어 카드로 영어와 친해지는 것이 먼저예요. 하루 10분, 재미있게 듣고 따라 하는 시간을 만들어 주세요.', en: 'Starter',      color: '#ec4899', L: [0, 99],    lLabel: '100L 미만',   ar: '0.5~1.1', arR: [0.5, 1.1],  focus: '파닉스, 기초 단어' }
   ],
+
+  /* 중학교 구간: 초등 기준 지수가 100(초6 끝)을 넘으면 이 표로 읽기 수준을 이어서 계산 (중등형만 넘을 수 있음).
+     지수 100 → AR 6.0 · 900L,  지수 150(난이도 7을 모두 맞힘) → AR 9.9 · 1200L. 숫자는 추정치라 실제 응시 결과로 고쳐 나갈 것 */
+  upper: { min: 100, max: 150, arR: [6.0, 9.9], L: [900, 1200], guide: '중등' },
 
   /* 학습 안내 (결과 화면 · 결과지) : 수준(levels의 cls)마다 자세한 공부 방법.
      goal 목표 / time 하루 시간 / daily 매일 할 일 / weekly 일주일 계획 / parent 부모님 도움 / next 다음 단계로 가는 기준 */
@@ -129,7 +136,19 @@ IVY.config = {
       weekly: ['모험·과학·역사·인물 등 장르를 바꿔 가며 읽어요.',
                '주 1회 영어 독서록 한 쪽(줄거리 + 내 생각)을 써요.'],
       parent: '"너라면 어떻게 했겠어?" 같은 생각 질문으로 책 이야기를 나눠 주세요.',
-      next: '이 시험은 초6 수준까지 잽니다. 더 높은 수준은 학원에서 따로 확인해 드려요.'
+      next: '두꺼운 소설을 스스로 끝까지 읽고 내 생각을 영어로 한 문단 쓸 수 있으면 중학교 수준 공부로 넘어가요.'
+    },
+    '중등': {
+      goal: '긴 글의 주제와 논리를 파악하고, 내신과 수능형 지문까지 스스로 읽어 내요.',
+      time: '하루 50분',
+      daily: ['영어 소설이나 논픽션을 25분 읽어요. 관심 있는 주제로 고르면 오래 읽을 수 있어요.',
+              '기사나 설명문 1편을 읽고 문단마다 중심 문장에 밑줄을 쳐요.',
+              '새 단어 15개를 비슷한말·반대말과 함께 문장으로 익혀요.',
+              '짧은 강연이나 뉴스를 자막 없이 10분 듣고 핵심을 두 문장으로 써요.'],
+      weekly: ['틀린 문법 문제를 모아 왜 틀렸는지 한 줄로 적어요. (관계사, 분사, 가정법, 도치)',
+               '주 1회, 읽은 글에 대한 내 생각을 영어 한 문단으로 써서 고쳐 받아요.'],
+      parent: '점수보다 무엇을 읽고 있는지에 관심을 보여 주세요. 시험 기간에도 하루 10분 읽기는 이어 가면 좋아요.',
+      next: '이 시험은 중3 수준까지 잽니다. 더 높은 수준은 학원에서 따로 확인해 드려요.'
     }
   },
 
