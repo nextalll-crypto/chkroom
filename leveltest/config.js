@@ -8,7 +8,7 @@ IVY.config = {
   academyName: '아이비어학원',
   testName: '영어 내비게이션',              // 화면 이름: 아이비 영어 내비게이션 (다른 학원이 쓰면 학원 이름만 바꿈)
   tagline: '우리 아이 영어, 지금 어디쯤일까요? 딱 맞는 반과 책을 찾아 드려요.',
-  scoringVersion: 'v2.3',
+  scoringVersion: 'v2.4',
 
   /* 영역과 출제 순서: 어휘 → 듣기 → 문법 → 독해 (순서를 바꾸려면 줄 순서만 바꾸면 됨) */
   domains: [
@@ -34,7 +34,7 @@ IVY.config = {
   forms: {
     STANDARD: { name: '기본형', minutes: '30~40분', counts: { VOC: 10, LSN: 8, GRM: 10, RDG: 12 } },
     SHORT:    { name: '단축형', minutes: '약 20분', counts: { VOC: 6,  LSN: 6, GRM: 4,  RDG: 8 } },
-    KIDS:     { name: '유아형', minutes: '약 10분', kidOnly: true, counts: { VOC: 6, LSN: 6, GRM: 0, RDG: 0 } }  // 듣고 그림 고르기만
+    KIDS:     { name: '유아형', minutes: '약 10분', kidOnly: true, maxLevel: 2, counts: { VOC: 6, LSN: 6, GRM: 0, RDG: 0 } }  // 듣고 그림 고르기만
   },
 
   /* 학년: 시험 형태와 시작 난이도 (L1~L5) */
@@ -58,7 +58,7 @@ IVY.config = {
     nextDomainStart: 'mid', // 다음 영역은 '앞 영역 끝 난이도'와 '학년 기본값'의 중간(내림)에서 시작
     maxGapFromGrade: 2,     // 다음 영역 시작 난이도는 학년 기본값에서 2단계까지만 벗어남
     earlyExitWrongAtL1: 4,  // L1에서 4번 연속 틀리면 그 영역 일찍 끝내기
-    lastN: 4                // 점수는 마지막 4문항의 난이도로 계산
+    lastN: 4                // 점수는 마지막 4문항의 난이도로 계산 (문항이 모자라 다른 난이도에서 빌려 온 문항은 빼고)
   },
 
   /* 수준표 (기획서 3.4) : 종합 지수 min 이상이면 그 줄 (위에서부터 검사) */
@@ -137,5 +137,5 @@ IVY.config = {
   earlyExitNote: '해당 영역은 기초 문항 확인 단계에서 조기 종료되었습니다(집중 기초 학습 권장).',
   resumeMinutes: 30,
   retestMonths: 3,
-  academy: { name: '아이비어학원', en: 'IVY English Academy', address: '창원시 양덕옵2길 132', tagline: '초·중등 프리미엄 영어학원' }
+  academy: { name: '아이비어학원', en: 'IVY English Academy', address: '창원시 양덕옛2길 132', tagline: '초·중등 프리미엄 영어학원' }
 };

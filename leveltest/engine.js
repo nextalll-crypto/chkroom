@@ -15,7 +15,7 @@ IVY.Engine = (function () {
     return {
       v: C.scoringVersion, grade: g.id, form: formKey, startLevel: g.startLevel,
       order: C.domains.map(function (d) { return d.id; }).filter(function (id) { return form.counts[id] > 0; }),
-      kidOnly: !!form.kidOnly,
+      kidOnly: !!form.kidOnly, maxLevel: form.maxLevel || 5,
       counts: form.counts, exclude: opts.exclude || [],
       used: {}, usedPassages: {}, di: 0,
       cur: null, // 지금 영역 상태
@@ -29,21 +29,22 @@ IVY.Engine = (function () {
 
   function total(s) { return s.order.reduce(function (a, d) { return a + s.counts[d]; }, 0); }
 
-  /* 다음 문제 고르기: 지금 난이도에서, 없으면 가장 가까운 난이도에서 */
+  /* 다음 문제 고르기: 지금 난이도에서, 없으면 가장 가까운 난이도에서.
+     지난 시험에 나온 문항(exclude)은 같은 난이도에 새 문항이 있을 때만 뺀다.
+     (난이도를 맞추는 것이 먼저. 새 문항만 고집하면 수준에 안 맞는 문제가 나와 재응시 점수가 틀어짐) */
   function next(s, C, bank) {
     if (s.done) return null;
     if (!s.cur) startDomain(s, C, s.startLevel);
     var d = s.cur.d, lv = s.cur.level;
     var ex = {}; s.exclude.forEach(function (id) { ex[id] = 1; });
-    function pool(strict) {
-      return bank.filter(function (it) {
-        return it.d === d && !!it.kid === !!s.kidOnly && !s.used[it.id] && !(it.p && s.usedPassages[it.p]) && (!strict || !ex[it.id]);
-      });
-    }
-    var cands = pool(true); if (!cands.length) cands = pool(false);
+    var cands = bank.filter(function (it) {
+      return it.d === d && !!it.kid === !!s.kidOnly && !s.used[it.id] && !(it.p && s.usedPassages[it.p]);
+    });
     if (!cands.length) return null;
     var best = Math.min.apply(null, cands.map(function (it) { return Math.abs(it.lv - lv) + (it.lv > lv ? 0.1 : 0); }));
     var near = cands.filter(function (it) { return Math.abs(it.lv - lv) + (it.lv > lv ? 0.1 : 0) === best; });
+    var fresh = near.filter(function (it) { return !ex[it.id]; });
+    if (fresh.length) near = fresh;
     var it = near[Math.floor(Math.random() * near.length)];
     s.used[it.id] = 1; if (it.p) s.usedPassages[it.p] = 1;
     s.pending = { id: it.id, levelAtTime: lv };
@@ -52,7 +53,7 @@ IVY.Engine = (function () {
 
   /* 답 내기: 채점하고 다음 난이도를 정함 */
   function answer(s, C, item, picked, extra) {
-    var R = C.rules, cur = s.cur;
+    var R = C.rules, cur = s.cur, top = s.maxLevel || 5;
     var correct = picked === item.opts[0];
     s.answers.push({
       order: s.answers.length + 1, d: cur.d, id: item.id, lv: item.lv, levelAtTime: s.pending ? s.pending.levelAtTime : cur.level,
@@ -64,8 +65,8 @@ IVY.Engine = (function () {
 
     if (correct) {
       cur.sw = 0; cur.l1w = 0;
-      if (R.fastStart && !cur.firstWrong && cur.level - (cur.start || cur.level) < (R.fastStartMax == null ? 9 : R.fastStartMax)) cur.level = clamp(cur.level + 1, 1, 5);
-      else if (++cur.sc >= R.upAfter) { cur.level = clamp(cur.level + 1, 1, 5); cur.sc = 0; }
+      if (R.fastStart && !cur.firstWrong && cur.level - (cur.start || cur.level) < (R.fastStartMax == null ? 9 : R.fastStartMax)) cur.level = clamp(cur.level + 1, 1, top);
+      else if (++cur.sc >= R.upAfter) { cur.level = clamp(cur.level + 1, 1, top); cur.sc = 0; }
     } else {
       cur.firstWrong = true; cur.sc = 0;
       cur.l1w = item.lv === 1 ? cur.l1w + 1 : 0;
@@ -84,7 +85,7 @@ IVY.Engine = (function () {
       s.di++;
       if (s.di >= s.order.length) { s.done = true; s.cur = null; s.finishedAt = Date.now(); }
       else {
-        var lo = Math.max(1, s.startLevel - R.maxGapFromGrade), hi = Math.min(5, s.startLevel + R.maxGapFromGrade);
+        var lo = Math.max(1, s.startLevel - R.maxGapFromGrade), hi = Math.min(top, s.startLevel + R.maxGapFromGrade);
         var nl = R.nextDomainStart === 'grade' ? s.startLevel : R.nextDomainStart === 'mid' ? Math.floor((cur.level + s.startLevel) / 2) : cur.level;
         startDomain(s, C, clamp(nl, lo, hi));
       }
@@ -101,7 +102,9 @@ IVY.Engine = (function () {
       var all = s.answers.filter(function (a) { return a.d === dm.id; });
       var real = all.filter(function (a) { return !a.skipped; });
       var early = all.some(function (a) { return a.skipped; });
-      var last = real.slice(-R.lastN);
+      // 그 난이도 문항이 떨어져 다른 난이도에서 빌려 온 문항은 점수에서 뺌 (만점인데 레벨이 깎이는 것을 막음)
+      var onLevel = real.filter(function (a) { return a.lv === a.levelAtTime; });
+      var last = (onLevel.length >= R.lastN ? onLevel : real).slice(-R.lastN);
       var reached = last.length ? last.reduce(function (t, a) { return t + a.lv + (a.correct ? 0.5 : -0.5); }, 0) / last.length : 1;
       reached = clamp(reached, 1, 5);
       var sc = early ? 0 : (reached - 1) / 4 * 100;
