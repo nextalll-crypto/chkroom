@@ -22,7 +22,7 @@
     --bg: #f5f6f8;
     --card: #ffffff;
     --text: #191f28;
-    --sub: #8b95a1;
+    --sub: #56606c;
     --line: #eef0f3;
     --good: #5b57e6;
     --warn: #e08a00;
@@ -51,21 +51,21 @@
   .alert { background: var(--orange-light); border: 2px solid #f5c842; }
   .num-circle {
     display: inline-flex; width: 24px; height: 24px; border-radius: 50%;
-    background: var(--orange); color: #fff; align-items: center; justify-content: center;
+    background: var(--orange); color: #2b1a00; align-items: center; justify-content: center;
     font-size: 0.8em; font-weight: bold; margin-right: 6px;
   }
-  .btn.orange { background: var(--orange); }
+  .btn.orange { background: var(--orange); color: #2b1a00; }
   .scan-input {
-    flex: 1; padding: 14px; font-size: 1.1em; border: 3px solid var(--accent);
+    flex: 1; padding: 14px; font-size: 1.1em; border: 3px solid #cfcdf7;
     border-radius: 12px; min-width: 0;
   }
-  .scan-input:focus { outline: none; box-shadow: 0 0 0 4px var(--accent-light); }
+  .scan-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-light); }
   .step { font-weight: bold; margin: 4px 0 8px; }
   .result { border-radius: 12px; padding: 12px; margin-top: 12px; line-height: 1.6; }
   .result.ok { background: var(--accent-light); color: #2d2a8a; }
   .result.err { background: #fdecee; color: #b4232f; }
   .result.ret { background: var(--orange-light); border: 2px solid #f5c842; color: var(--text); }
-  .result input[type=number] { padding: 10px; border: 1px solid #dde1e6; border-radius: 10px; width: 120px; font-size: 1em; }
+  
   #cam-video { width: 100%; border-radius: 12px; background: #000; margin-top: 10px; max-height: 300px; object-fit: cover; }
   .pill { display: inline-block; font-size: 0.75em; padding: 2px 8px; border-radius: 999px; background: var(--accent-light); color: var(--accent); }
   .pill.out { background: var(--orange-light); color: #b26b00; }
@@ -86,13 +86,26 @@
   .rgrid .small { font-size: 0.75em; color: var(--sub); }
   .cols { display: block; }
   .scan-hint-desk { display: none; }
-  nav .keys { display: none; font-size: 0.78em; color: var(--sub); padding: 20px 22px; line-height: 1.7; }
+  nav .keys { display: none; font-size: 0.85em; color: var(--sub); padding: 20px 22px; line-height: 1.7; }
   #login { position: fixed; inset: 0; z-index: 50; background: var(--accent); display: grid; place-items: center; padding: 20px; }
   #login .box { background: #fff; border-radius: 18px; padding: 28px 24px; width: 100%; max-width: 380px; box-shadow: 0 20px 50px #0003; }
   #login h2 { margin: 0 0 4px; }
   #login input { width: 100%; font-size: 16px; padding: 12px; border: 1px solid #d5d8de; border-radius: 10px; margin-top: 10px; }
   #login .btn { width: 100%; margin-top: 14px; min-height: 48px; font-size: 1em; }
-  #cloud-bar { font-size: 0.8em; color: var(--sub); margin-top: 4px; }
+  #cloud-bar { font-size: 0.9em; color: #fff; opacity: 1; margin-top: 4px; }
+  #cloud-bar.bad { background: #fff; color: #b4232f; font-weight: bold; border-radius: 8px; padding: 6px 10px; }
+  header h1, .hint, .notice { word-break: keep-all; }
+  form.add label.f { flex: 1; min-width: 130px; font-size: 0.85em; font-weight: bold; color: var(--text); }
+  form.add label.f.wide { flex-basis: 100%; }
+  form.add label.f input { display: block; width: 100%; min-width: 0; margin-top: 4px; font-size: 1.1em; font-weight: normal; }
+  form.add .btn { align-self: flex-end; min-height: 42px; }
+  .qty { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 0.9em; }
+  .qty button { width: 34px; height: 34px; border: 1px solid #c9ccd3; border-radius: 8px; background: #fff; color: var(--accent); font-size: 1.1em; font-weight: bold; cursor: pointer; }
+  .qty button:disabled { opacity: 0.35; cursor: default; }
+  .danger { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .danger .del { color: var(--bad); }
+  .result input.score { padding: 10px; border: 2px solid #dda500; border-radius: 10px; width: 120px; font-size: 1em; }
+  .print-only { display: none; }
   @media print {
     nav, header, .no-print, #student-list-view { display: none !important; }
     .app { margin: 0 !important; }
@@ -103,7 +116,12 @@
     .card { box-shadow: none; }
     section { display: none !important; }
     section#tab-students { display: block !important; }
-    #student-detail-view > *:not(#report-box) { display: none !important; }
+    #student-detail-view > *:not(.cols) { display: none !important; }
+    .report { border: none; }
+    .report textarea { display: none !important; }
+    .print-only { display: block !important; white-space: pre-line; min-height: 60px; }
+    .logo, .rgrid > div { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .app { min-height: 0 !important; max-width: none !important; }
   }
 
   section { padding: 16px; display: none; }
@@ -126,7 +144,7 @@
   .row:last-child { border-bottom: none; }
   .row.click { cursor: pointer; }
   .row .main { font-weight: bold; }
-  .row .small { font-size: 0.8em; color: var(--sub); margin-top: 3px; }
+  .row .small { font-size: 0.86em; color: var(--sub); margin-top: 3px; }
   .row .right { text-align: right; font-size: 0.9em; }
   .del { border: none; background: none; color: var(--sub); cursor: pointer; font-size: 0.85em; padding: 4px 6px; }
   .del.armed { color: var(--bad); font-weight: bold; }
@@ -145,7 +163,7 @@
     padding: 10px 14px; font-weight: bold; cursor: pointer; font-size: 0.95em;
   }
   .btn.gray { background: #e9ecef; color: var(--text); }
-  .hint { font-size: 0.8em; color: var(--sub); margin: 8px 2px 0; line-height: 1.5; }
+  .hint { font-size: 0.88em; color: var(--sub); margin: 8px 2px 0; line-height: 1.5; }
   .notice {
     background: var(--accent-light); border-radius: 12px; padding: 10px 12px;
     font-size: 0.82em; color: #3a3796; line-height: 1.5; margin-bottom: 12px;
@@ -192,6 +210,7 @@
     .scan-input { font-size: 1.3em; padding: 16px; }
     .scan-hint-desk { display: block; }
     .result { font-size: 1.1em; }
+    #cam-btn { background: #e9ecef; color: var(--text); }
   }
 </style>
 </head>
@@ -252,12 +271,12 @@
       <div class="card">
         <div style="font-weight:bold; margin-bottom:8px">학생 추가</div>
         <form class="add" id="student-form">
-          <input id="st-name" placeholder="이름" required>
-          <input id="st-class" placeholder="반 (예: 초3A)">
-          <input id="st-no" placeholder="학생 번호 (카드 바코드, 없으면 비움)">
-          <input id="st-zpd-low" type="number" step="0.1" min="0" placeholder="ZPD 낮은값 2.5">
-          <input id="st-zpd-high" type="number" step="0.1" min="0" placeholder="ZPD 높은값 3.8">
-          <input id="st-goal" type="number" step="0.5" min="0" placeholder="월 목표 점수 10">
+          <label class="f">이름<input id="st-name" required></label>
+          <label class="f">반<input id="st-class" placeholder="초3A"></label>
+          <label class="f">학생 번호<input id="st-no" placeholder="없으면 비움"></label>
+          <label class="f">ZPD 낮은값<input id="st-zpd-low" placeholder="2.5" type="number" step="0.1" min="0"></label>
+          <label class="f">ZPD 높은값<input id="st-zpd-high" placeholder="3.8" type="number" step="0.1" min="0"></label>
+          <label class="f">월 목표 점수<input id="st-goal" placeholder="10" type="number" step="0.5" min="0"></label>
           <button class="btn" type="submit">추가</button>
         </form>
         <p class="hint">ZPD는 STAR 시험 결과에 나오는 "이 학생에게 알맞은 책 레벨 범위"예요. 모르면 비워 두셔도 돼요.</p>
@@ -278,10 +297,10 @@
       <div class="card">
         <div id="sr-list"></div>
         <form class="add" id="sr-form" style="margin-top:10px">
-          <input id="sr-date" type="date" required>
-          <input id="sr-ge" type="number" step="0.1" min="0" placeholder="학년 수준 GE (예: 3.4)" required>
-          <input id="sr-low" type="number" step="0.1" min="0" placeholder="ZPD 낮은값">
-          <input id="sr-high" type="number" step="0.1" min="0" placeholder="ZPD 높은값">
+          <label class="f">진단 날짜<input id="sr-date" type="date" required></label>
+          <label class="f">학년 수준 GE<input id="sr-ge" placeholder="3.4" type="number" step="0.1" min="0" required></label>
+          <label class="f">ZPD 낮은값<input id="sr-low" placeholder="2.5" type="number" step="0.1" min="0"></label>
+          <label class="f">ZPD 높은값<input id="sr-high" placeholder="3.8" type="number" step="0.1" min="0"></label>
           <button class="btn" type="submit">진단 저장</button>
         </form>
         <p class="hint">GE는 "미국 몇 학년 수준"이라는 뜻이에요 (3.4 = 미국 3학년 4개월째 수준). 진단을 저장하면 학생의 ZPD가 새 값으로 바뀌고, 3개월 뒤 재진단 날짜를 알려 드려요.</p>
@@ -310,7 +329,7 @@
       <select id="loan-student" class="search"></select>
       <div class="step" style="margin-top:10px"><span class="num-circle">2</span>책 바코드 찍기</div>
       <form id="scan-form" style="display:flex; gap:6px">
-        <input id="scan-input" class="scan-input" placeholder="여기를 누르고 바코드를 찍으세요" autocomplete="off" inputmode="numeric">
+        <input id="scan-input" class="scan-input" placeholder="바코드를 찍으세요" autocomplete="off" inputmode="numeric">
         <button class="btn" type="submit">확인</button>
       </form>
       <div style="margin-top:8px">
@@ -324,7 +343,8 @@
         • <b>반납할 때</b>: 학생을 고르지 않아도 돼요. 책 바코드만 찍으면 누가 빌렸는지 찾아서 반납 화면이 나와요.<br>
         • <b>같은 책이 여러 권일 때</b>: 한 권이 나가 있으면 '빌려주기'와 '반납 받기' 중에서 고르는 단추가 나와요.<br>
         • 학생 카드에 바코드(학생 번호)가 있으면 그걸 찍어도 학생이 골라져요.<br>
-        • 바코드 스캐너는 키보드처럼 글자를 넣어 줘서, 위 칸을 한 번 누른 뒤 찍으면 돼요.
+        • 이 화면이 열려 있으면 바코드 스캐너로 바로 찍으면 돼요.<br>
+        • <b>여러 권을 반납할 때</b>: 이어서 찍으면 앞의 책은 저절로 반납돼요. 퀴즈 점수는 나중에 넣을 수 있어요.
       </p>
     </div>
     </div><div class="col">
@@ -335,11 +355,11 @@
       <div style="margin-top:10px">
       <form class="add" id="book-form">
         <select id="b-student" class="wide" required></select>
-        <input id="b-title" class="wide" placeholder="책 제목" required>
-        <input id="b-level" type="number" step="0.1" min="0" placeholder="책 레벨 (BL, 예: 3.2)">
-        <input id="b-points" type="number" step="0.1" min="0" placeholder="AR 포인트 (예: 1.0)">
-        <input id="b-score" type="number" step="1" min="0" max="100" placeholder="퀴즈 점수 % (예: 90)">
-        <input id="b-date" type="date">
+        <label class="f wide">책 제목<input id="b-title" required></label>
+        <label class="f">책 레벨 BL<input id="b-level" placeholder="3.2" type="number" step="0.1" min="0"></label>
+        <label class="f">AR 포인트<input id="b-points" placeholder="1.0" type="number" step="0.1" min="0"></label>
+        <label class="f">퀴즈 점수 %<input id="b-score" placeholder="90" type="number" step="1" min="0" max="100"></label>
+        <label class="f">날짜<input id="b-date" type="date"></label>
         <button class="btn wide" type="submit">기록 저장</button>
       </form>
       <div class="msg" id="book-msg"></div>
@@ -366,11 +386,11 @@
     <div class="card" id="lib-add-card">
       <div style="font-weight:bold; margin-bottom:8px">책 한 권 등록</div>
       <form class="add" id="lib-form">
-        <input id="lib-barcode" class="wide" placeholder="바코드 (여기를 누르고 책 바코드를 찍어도 돼요)" required autocomplete="off">
-        <input id="lib-title" class="wide" placeholder="책 제목" required>
-        <input id="lib-level" type="number" step="0.1" min="0" placeholder="책 레벨 BL (예: 3.2)">
-        <input id="lib-points" type="number" step="0.1" min="0" placeholder="AR 포인트 (예: 1.0)">
-        <input id="lib-qty" type="number" step="1" min="1" placeholder="권수">
+        <label class="f wide">바코드<input id="lib-barcode" placeholder="누르고 책 바코드를 찍으세요" required autocomplete="off"></label>
+        <label class="f wide">책 제목<input id="lib-title" required></label>
+        <label class="f">책 레벨 BL<input id="lib-level" placeholder="3.2" type="number" step="0.1" min="0"></label>
+        <label class="f">AR 포인트<input id="lib-points" placeholder="1.0" type="number" step="0.1" min="0"></label>
+        <label class="f">권수<input id="lib-qty" placeholder="1" type="number" step="1" min="1"></label>
         <button class="btn" type="submit">등록</button>
       </form>
       <div class="msg" id="lib-msg"></div>
@@ -378,7 +398,7 @@
     </div>
     <details class="card">
       <summary>📋 여러 권 한꺼번에 등록</summary>
-      <p class="hint">엑셀에서 <b>바코드, 제목, 레벨, 포인트, 권수</b> 순서로 된 칸을 복사해서 붙여 넣으세요. 한 줄에 한 가지예요. 권수를 비우면 1권이에요.</p>
+      <p class="hint">엑셀에서 <b>바코드, 제목, 레벨, 포인트, 권수</b> 순서로 된 칸을 복사해서 붙여 넣으세요. 한 줄에 한 가지예요. 권수를 비우면 1권이에요. <b>이미 있는 책</b>은 레벨과 포인트만 채워요. "백업"의 "책 목록 받기"로 받은 엑셀에 포인트를 적어 그대로 붙여 넣어도 돼요.</p>
       <textarea class="bulk" id="bulk-text" placeholder="9780064440202, Frog and Toad Together, 2.7, 0.5&#10;9780590432290, Charlotte's Web, 4.4, 5.0"></textarea>
       <button class="btn" id="bulk-btn" type="button" style="margin-top:6px">한꺼번에 등록</button>
       <div class="msg" id="bulk-msg"></div>
@@ -386,7 +406,7 @@
     <div class="card">
       <div style="font-weight:bold; margin-bottom:8px">빌려주는 기간</div>
       <form class="add" id="days-form">
-        <input id="loan-days" type="number" min="1" max="90" step="1">
+        <label class="f">며칠 동안<input id="loan-days" placeholder="7" type="number" min="1" max="90" step="1"></label>
         <button class="btn" type="submit">저장</button>
       </form>
       <p class="hint">빌려준 날부터 며칠 안에 반납하는지 정해요. 처음 값은 7일이에요.</p>
@@ -467,10 +487,19 @@ let settings = load('rd-settings', { loanDays: 7 });
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 // ---------- 계산 ----------
-function earned(b) {
-  if (!b.points || b.score == null || b.score === '') return 0;
-  return b.score < 60 ? 0 : Math.round(b.points * b.score) / 100;
+let libIdx = null, libIdxOf = null, libIdxN = -1;
+function libById(id) {
+  if (libIdxOf !== lib || libIdxN !== lib.length) { libIdx = new Map(lib.map(b => [b.id, b])); libIdxOf = lib; libIdxN = lib.length; }
+  return libIdx.get(id);
 }
+// 기록에 포인트가 없으면 책 목록에 나중에 채운 포인트를 씀
+const pointsOf = b => b.points || (b.bookId && (libById(b.bookId) || {}).points) || '';
+function earned(b) {
+  const p = pointsOf(b);
+  if (!p || b.score == null || b.score === '') return 0;
+  return b.score < 60 ? 0 : Math.round(p * b.score) / 100;
+}
+const okScore = v => /^\d{1,3}$/.test(String(v).trim()) && Number(v) <= 100; // 0~100만
 const todayStr = () => { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
 const thisMonth = () => todayStr().slice(0, 7);
 function addMonths(dateStr, n) {
@@ -489,7 +518,7 @@ const activeLoans = () => loans.filter(l => !l.returned);
 const loanOf = bookId => loans.find(l => l.bookId === bookId && !l.returned);
 const outLoans = bookId => loans.filter(l => l.bookId === bookId && !l.returned); // 같은 책 여러 권이면 여러 개
 const bookQty = b => Math.max(1, Number(b.qty) || 1);
-const libBook = id => lib.find(b => b.id === id) || { title: '(지운 책)' };
+const libBook = id => libById(id) || { title: '(지운 책)' };
 const lateDays = l => Math.max(0, daysBetween(l.due, todayStr()));
 const studentSrs = id => srs.filter(r => r.studentId === id).sort((x, y) => x.date.localeCompare(y.date));
 function lastSr(id) { const l = studentSrs(id); return l.length ? l[l.length - 1] : null; }
@@ -498,7 +527,13 @@ function avgScore(list) {
   return s.length ? Math.round(s.reduce((a, b) => a + Number(b.score), 0) / s.length) : null;
 }
 function scoreClass(v) { return v == null ? '' : v >= 85 ? 'good' : v >= 70 ? 'warn' : 'bad'; }
-const studentName = id => (students.find(s => s.id === id) || {}).name || '(지운 학생)';
+// 이름이 같은 학생이 있으면 반과 영어 이름을 붙여 구별
+function nameOf(s) {
+  if (!s) return '(지운 학생)';
+  const extra = students.some(x => x !== s && x.name === s.name) ? [s.cls, s.en].filter(Boolean).join(', ') : '';
+  return s.name + (extra ? ' (' + extra + ')' : '');
+}
+const studentName = id => nameOf(students.find(s => s.id === id));
 
 // ---------- 날짜 ----------
 const d = new Date();
@@ -512,7 +547,7 @@ function showTab(name) {
   document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
   document.getElementById('tab-' + name).classList.add('active');
   window.scrollTo(0, 0);
-  if (name !== 'loan') stopCamera();
+  if (name !== 'loan') { stopCamera(); if (openReturn) { openReturn = null; resultBox().innerHTML = ''; } }
   if (name === 'loan') setTimeout(() => document.getElementById('scan-input').focus(), 50);
 }
 document.querySelectorAll('nav button').forEach(btn =>
@@ -523,7 +558,11 @@ function armDelete(btn, onConfirm) {
   btn.addEventListener('click', e => {
     e.stopPropagation();
     if (btn.classList.contains('armed')) onConfirm();
-    else { btn.classList.add('armed'); btn.textContent = '한 번 더 누르면 삭제'; }
+    else {
+      const old = btn.textContent;
+      btn.classList.add('armed'); btn.textContent = '한 번 더 누르면 삭제';
+      setTimeout(() => { btn.classList.remove('armed'); btn.textContent = old; }, 4000);
+    }
   });
 }
 
@@ -544,7 +583,7 @@ function bookRow(b, showStudent) {
   if (showStudent) info.push(studentName(b.studentId));
   info.push(b.date || '');
   if (b.level) info.push('레벨 ' + b.level);
-  if (b.points) info.push(b.points + '포인트');
+  if (pointsOf(b)) info.push(pointsOf(b) + '포인트');
   left.appendChild(el('div', 'small', info.filter(Boolean).join(' · ')));
   const right = el('div', 'right');
   const has = b.score !== '' && b.score != null;
@@ -552,10 +591,15 @@ function bookRow(b, showStudent) {
   else {
     const inp = el('input', 'score-in'); inp.type = 'number'; inp.min = 0; inp.max = 100; inp.placeholder = '퀴즈 %';
     inp.addEventListener('click', e => e.stopPropagation());
-    inp.addEventListener('change', () => { if (inp.value === '') return; b.score = Number(inp.value); save(); renderAll(); });
+    inp.addEventListener('change', () => {
+      if (inp.value === '') return;
+      if (!okScore(inp.value)) { inp.value = ''; inp.placeholder = '0~100'; return; }
+      const cur = books.find(x => x.id === b.id); if (!cur) return renderAll();
+      cur.score = Number(inp.value); save(); renderAll();
+    });
     right.appendChild(inp);
   }
-  right.appendChild(el('div', 'small', '+' + earned(b) + '점'));
+  right.appendChild(el('div', 'small', pointsOf(b) ? '+' + earned(b) + '점' : '포인트 없음'));
   const del = el('button', 'del', '✕ 삭제');
   armDelete(del, () => { books = books.filter(x => x.id !== b.id); save(); renderAll(); });
   right.appendChild(del);
@@ -587,26 +631,35 @@ function renderHome() {
   due.innerHTML = '';
   const dueList = students.map(st => {
     const r = lastSr(st.id);
-    if (!r) return { st, text: '아직 SR 진단 기록이 없어요', order: -9999 };
+    if (!r) return null;
     const next = addMonths(r.date, 3), left = daysBetween(todayStr(), next);
     if (left > 14) return null;
     return { st, text: left < 0 ? '재진단 날짜가 ' + (-left) + '일 지났어요 (' + next + ')' : left === 0 ? '오늘이 재진단 날이에요' : left + '일 뒤 재진단 (' + next + ')', order: left };
   }).filter(Boolean).sort((a, b) => a.order - b.order);
+  const noSr = students.filter(st => !lastSr(st.id));
+  if (noSr.length) {
+    const det = el('details', 'card'); det.appendChild(el('summary', null, '📝 아직 SR 진단 기록이 없는 학생 ' + noSr.length + '명'));
+    noSr.forEach(st => {
+      const row = el('div', 'row click'); row.appendChild(el('div', 'main', nameOf(st)));
+      row.addEventListener('click', () => { showTab('students'); showDetail(st.id); }); det.appendChild(row);
+    });
+    due.appendChild(det);
+  }
   if (dueList.length) {
     const c = el('div', 'card alert');
     c.appendChild(el('div', 'main', '📅 SR 진단할 때가 된 학생'));
     dueList.forEach(x => {
       const row = el('div', 'row click');
-      row.append(el('div', 'main', x.st.name), el('div', 'small', x.text));
+      row.append(el('div', 'main', nameOf(x.st)), el('div', 'small', x.text));
       row.addEventListener('click', () => { showTab('students'); showDetail(x.st.id); });
       c.appendChild(row);
     });
-    due.appendChild(c);
+    due.prepend(c);
   }
   const box = document.getElementById('recent');
   box.innerHTML = '';
   const recent = books.slice().sort((x, y) => (y.date || '').localeCompare(x.date || '')).slice(0, 8);
-  if (!recent.length) box.appendChild(el('p', 'hint', '아직 기록이 없어요. 먼저 "학생"에서 학생을 추가하고, "기록 추가"에서 읽은 책을 적어 보세요.'));
+  if (!recent.length) box.appendChild(el('p', 'hint', '아직 기록이 없어요. "대출·반납"에서 책을 반납하면 여기에 나와요.'));
   recent.forEach(b => box.appendChild(bookRow(b, true)));
 }
 
@@ -615,7 +668,7 @@ let currentStudent = null;
 function renderStudents() {
   const box = document.getElementById('student-list');
   box.innerHTML = '';
-  if (!students.length) box.appendChild(el('p', 'hint', '아직 학생이 없어요. 아래에서 추가해 보세요.'));
+  if (!students.length) box.appendChild(el('p', 'hint', '아직 학생이 없어요. "학생 추가"에서 넣어 주세요.'));
   students.forEach(s => {
     const mine = books.filter(b => b.studentId === s.id);
     const monthPts = mine.filter(b => (b.date || '').startsWith(thisMonth())).reduce((t, b) => t + earned(b), 0);
@@ -623,7 +676,7 @@ function renderStudents() {
     const row = el('div', 'row click');
     const left = el('div');
     left.style.flex = '1';
-    left.appendChild(el('div', 'main', s.name));
+    left.appendChild(el('div', 'main', nameOf(s)));
     const lr = lastSr(s.id);
     const out = activeLoans().filter(l => l.studentId === s.id);
     if (out.length) left.appendChild(el('span', 'pill ' + (out.some(l => lateDays(l) > 0) ? 'late' : 'out'), '빌려간 책 ' + out.length + '권'));
@@ -645,11 +698,11 @@ function renderStudents() {
     const sel = document.getElementById(sid);
     const keep = sel.value;
     sel.innerHTML = '';
-    const first = el('option', null, students.length ? '학생을 고르세요 (반납만 할 때는 안 골라도 돼요)' : '먼저 "학생" 메뉴에서 학생을 추가해 주세요');
+    const first = el('option', null, students.length ? '학생을 고르세요' : '먼저 "학생" 메뉴에서 학생을 추가해 주세요');
     if (sid === 'b-student') first.textContent = students.length ? '학생을 고르세요' : '먼저 학생을 추가해 주세요';
     first.value = ''; sel.appendChild(first);
     students.slice().sort((a, b) => a.name.localeCompare(b.name, 'ko')).forEach(s => {
-      const o = el('option', null, s.name + (s.cls ? ' (' + s.cls + ')' : '')); o.value = s.id; sel.appendChild(o);
+      const o = el('option', null, nameOf(s) + (s.cls && nameOf(s) === s.name ? ' (' + s.cls + ')' : '')); o.value = s.id; sel.appendChild(o);
     });
     sel.value = keep;
   });
@@ -675,7 +728,7 @@ function renderDetail() {
   const mine = books.filter(b => b.studentId === s.id).sort((x, y) => (y.date || '').localeCompare(x.date || ''));
   const box = document.getElementById('student-detail');
   box.innerHTML = '';
-  box.appendChild(el('div', 'main', s.name)).style.fontSize = '1.2em';
+  box.appendChild(el('div', 'main', nameOf(s))).style.fontSize = '1.2em';
   box.appendChild(el('div', 'small', [s.cls, s.no ? '번호 ' + s.no : '', s.zpdLow && s.zpdHigh ? 'ZPD ' + s.zpdLow + '~' + s.zpdHigh : '', s.goal ? '월 목표 ' + s.goal + '점' : ''].filter(Boolean).join(' · ')));
   const a = avgScore(mine);
   const total = Math.round(mine.reduce((t, b) => t + earned(b), 0) * 10) / 10;
@@ -698,7 +751,7 @@ function renderDetail() {
     students = students.filter(x => x.id !== s.id);
     save(); showList(); renderAll();
   });
-  box.appendChild(del);
+  const dz = el('div', 'danger'); dz.appendChild(del); box.appendChild(dz);
   const list = document.getElementById('student-books');
   list.innerHTML = '';
   if (!mine.length) list.appendChild(el('p', 'hint', '아직 읽은 책 기록이 없어요.'));
@@ -763,7 +816,7 @@ function renderReport() {
   if (s.cls) box.appendChild(el('div', 'small', s.cls));
 
   const g = el('div', 'rgrid'); g.style.marginTop = '12px';
-  [[mine.length + '권', '읽은 책'], [a == null ? '-' : a + '%', '평균 퀴즈 점수'], [pts + (s.goal ? ' / ' + s.goal : '') + '점', '얻은 점수' + (s.goal ? ' / 목표' : '')]]
+  [[mine.length + '권', '읽은 책'], [a == null ? '-' : a + '%', '평균 퀴즈 점수'], [(mine.length && !mine.some(pointsOf) ? '-' : pts) + (s.goal ? ' / ' + s.goal : '') + '점', '얻은 점수' + (s.goal ? ' / 목표' : '')]]
     .forEach(([v, l]) => { const c = el('div'); c.append(el('div', 'main', v), el('div', 'small', l)); g.appendChild(c); });
   box.appendChild(g);
 
@@ -773,7 +826,7 @@ function renderReport() {
   else {
     const first = upto[0], last = upto[upto.length - 1];
     let t = '지금 레벨: 미국 ' + last.ge + ' 학년 수준 (' + last.date + ' 진단)';
-    if (upto.length > 1) { const diff = Math.round((last.ge - first.ge) * 10) / 10; t += '\n처음 진단(' + first.date + ', ' + first.ge + ')보다 ' + (diff >= 0 ? '+' : '') + diff + ' 올랐어요.'; }
+    if (upto.length > 1) { const diff = Math.round((last.ge - first.ge) * 10) / 10; t += '\n처음 진단(' + first.date + ', ' + first.ge + ')' + (diff > 0 ? '보다 ' + diff + ' 올랐어요.' : diff < 0 ? '보다 ' + -diff + ' 내려갔어요.' : '과 같아요.'); }
     t += '\n다음 재진단 예정: ' + addMonths(last.date, 3);
     const p = el('p', null, t); p.style.whiteSpace = 'pre-line'; p.style.margin = '0';
     box.appendChild(p);
@@ -793,8 +846,9 @@ function renderReport() {
   box.appendChild(el('h3', null, '✍️ 담임 선생님 의견'));
   const key = s.id + '|' + month;
   const ta = el('textarea'); ta.value = comments[key] || ''; ta.placeholder = '이번 달 아이의 모습, 칭찬할 점, 집에서 도와주실 점을 적어 주세요.';
-  ta.addEventListener('input', () => { comments[key] = ta.value; save(); });
-  box.appendChild(ta);
+  const pv = el('div', 'print-only', ta.value);
+  ta.addEventListener('input', () => { comments[key] = ta.value; pv.textContent = ta.value; save(); });
+  box.append(ta, pv);
   box.appendChild(el('p', 'hint', '문의 ☎ 055-256-6007 · 아이비어학원'));
 
   const btns = el('div', 'no-print'); btns.style.marginTop = '10px';
@@ -831,8 +885,10 @@ function alertMsg(formId, text) {
 }
 
 // ---------- 바코드 처리 ----------
+let openReturn = null; // 지금 열려 있는 반납 화면 {loanId, code, finish, ask}
 const resultBox = () => document.getElementById('scan-result');
 function showResult(kind, nodes) {
+  openReturn = null;
   const box = resultBox();
   box.innerHTML = '';
   const r = el('div', 'result ' + kind);
@@ -844,6 +900,22 @@ function focusScan() { const i = document.getElementById('scan-input'); i.value 
 function handleCode(raw) {
   const code = normCode(raw);
   if (!code) return;
+  document.getElementById('scan-input').value = '';
+  // 0) 반납 화면을 연 채 다음 것을 찍으면 앞의 책을 먼저 반납 처리
+  let before = '';
+  if (openReturn) {
+    const o = openReturn;
+    if (code === o.code) return focusScore(); // 같은 책을 두 번 찍음
+    const known = students.some(x => x.no && normCode(x.no) === code) || lib.some(x => normCode(x.barcode) === code);
+    if (!known) { o.warn('❓ 방금 찍은 ' + code + '는 등록되지 않은 바코드예요. 이 책의 반납을 먼저 끝내 주세요.'); return focusScore(); }
+    if (o.ask) { o.warn('먼저 이 책을 반납할지, 한 권 더 빌려줄지 골라 주세요. 방금 찍은 책은 그다음에 다시 찍어 주세요.'); return focusScore(); }
+    before = o.finish(); if (!before) return focusScore();
+  }
+  handleKnown(code);
+  if (before) { const r = resultBox().firstChild; if (r) r.prepend(el('div', 'good', before)); }
+}
+function focusScore() { const i = document.getElementById('scan-input'); i.value = ''; if (openReturn) openReturn.score.focus(); }
+function handleKnown(code) {
   // 1) 학생 카드
   const st = students.find(x => x.no && normCode(x.no) === code);
   if (st) {
@@ -872,7 +944,7 @@ function handleCode(raw) {
     // 고른 학생이 이 책을 갖고 있으면 반납
     const mine = outs.find(l => l.studentId === sid);
     if (mine) { showReturn(mine); return; }
-    if (bookQty(b) === 1) { showReturn(outs[0]); return; }
+    if (bookQty(b) === 1 && outs.length === 1) { showReturn(outs[0]); return; }
     showCopies(b, outs, sid); return;
   }
   // 3) 빌려주기
@@ -915,13 +987,15 @@ function showCopies(b, outs, sid) {
 }
 // 적힌 권수보다 실제 책이 더 많을 때: 권수를 늘리고 빌려주기
 function lendExtra(b, sid) {
-  b.qty = outLoans(b.id).length + 1;
+  b = lib.find(x => x.id === b.id) || b;
+  b.qty = Math.max(bookQty(b), outLoans(b.id).length + 1);
   lendBook(b, sid);
 }
 function showReturn(l) {
   const b = libBook(l.bookId);
   const late = lateDays(l);
-  const score = el('input'); score.type = 'number'; score.min = 0; score.max = 100; score.placeholder = '예: 90';
+  const score = el('input', 'score'); score.type = 'text'; score.inputMode = 'numeric'; score.autocomplete = 'off'; score.placeholder = '예: 90';
+  const warnBox = el('div', 'bad');
   const lbl = el('label'); lbl.style.display = 'block'; lbl.style.margin = '6px 0';
   const chk = el('input'); chk.type = 'checkbox'; chk.checked = true;
   lbl.append(chk, document.createTextNode(' 다 읽었어요 (독서 기록에 넣기)'));
@@ -941,22 +1015,40 @@ function showReturn(l) {
     studentName(l.studentId) + ' 학생 · ' + l.out + ' 빌림 · 반납일 ' + l.due + (late ? ' · ⚠️ ' + late + '일 늦음' : ''),
     lbl, scoreLine,
     el('div', 'hint', '퀴즈를 아직 안 봤으면 비워 두세요. 나중에 학생 화면에서 넣을 수 있어요.'),
-    ok, cancel, ...more
+    warnBox, ok, cancel, ...more
   ]);
+  const warn = t => { warnBox.textContent = t; };
   score.focus();
+  // 반납 처리. 잘 되면 알림 글을, 안 되면 빈 글을 돌려줌
   const finish = () => {
-    l.returned = todayStr();
+    const v = score.value.trim();
+    if (v !== '' && !okScore(v)) { warn('퀴즈 점수는 0부터 100까지 숫자로 적어 주세요.'); score.select(); return ''; }
+    const cur = loans.find(x => x.id === l.id); // 다른 컴퓨터와 맞춘 뒤의 최신 기록에서 찾기
+    if (!cur || cur.returned) return 'ℹ️ "' + b.title + '" 책은 이미 반납되어 있어요.';
+    cur.returned = todayStr();
     if (chk.checked) {
-      books.push({ id: newId(), studentId: l.studentId, title: b.title, level: b.level || '', points: b.points || '',
-        score: score.value === '' ? '' : Number(score.value), date: todayStr(), loanId: l.id });
+      books.push({ id: 'r-' + l.id, studentId: l.studentId, bookId: l.bookId, title: b.title, level: b.level || '', points: b.points || '',
+        score: v === '' ? '' : Number(v), date: todayStr(), loanId: l.id });
     }
     save(); renderAll();
-    showResult('ok', ['✅ 반납 완료: "' + b.title + '" (' + studentName(l.studentId) + ')' + (score.value !== '' ? ' · 퀴즈 ' + score.value + '%' : '')]);
-    focusScan();
+    return '✅ 반납 완료: "' + b.title + '" (' + studentName(l.studentId) + ')' + (v !== '' ? ' · 퀴즈 ' + v + '%' : '');
   };
-  ok.addEventListener('click', finish);
-  score.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); finish(); } });
-  cancel.addEventListener('click', () => { resultBox().innerHTML = ''; focusScan(); });
+  openReturn = { code: normCode(b.barcode), finish, warn, score, ask: more.length > 0 };
+  const done = () => { const t = finish(); if (t) { showResult('ok', [t]); focusScan(); } };
+  ok.addEventListener('click', done);
+  score.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const v = normCode(score.value);
+    if (v.length <= 3) return done();
+    // 점수 칸에 바코드가 찍힘: 앞에 적은 점수와 바코드를 나눔
+    const codes = lib.map(x => normCode(x.barcode)).concat(students.map(x => normCode(x.no)));
+    let hit = '', head = '';
+    for (let i = 0; i <= 3 && !hit; i++) if ((i === 0 || okScore(v.slice(0, i))) && codes.includes(v.slice(i))) { hit = v.slice(i); head = v.slice(0, i); }
+    score.value = head;
+    handleCode(hit || v);
+  });
+  cancel.addEventListener('click', () => { openReturn = null; resultBox().innerHTML = ''; focusScan(); });
 }
 document.getElementById('scan-form').addEventListener('submit', e => {
   e.preventDefault();
@@ -1029,7 +1121,7 @@ function renderLib() {
   const list = lib.filter(b => !q || b.title.toLowerCase().includes(q) || normCode(b.barcode).toLowerCase().includes(q))
     .sort((a, b) => a.title.localeCompare(b.title));
   document.getElementById('lib-count').textContent = '모두 ' + lib.length + '가지 ' + lib.reduce((n, b) => n + bookQty(b), 0) + '권 · 빌려간 책 ' + activeLoans().length + '권' + (q ? ' · 찾은 책 ' + list.length + '가지' : '');
-  if (!lib.length) box.appendChild(el('p', 'hint', '아직 등록한 책이 없어요. 아래에서 책을 등록해 주세요.'));
+  if (!lib.length) box.appendChild(el('p', 'hint', '아직 등록한 책이 없어요. "책 한 권 등록"에서 넣어 주세요.'));
   list.slice(0, 300).forEach(b => {
     const row = el('div', 'row');
     const left = el('div');
@@ -1043,21 +1135,20 @@ function renderLib() {
       if (right.childNodes.length) right.appendChild(el('br'));
       right.appendChild(el('span', 'pill ' + (lateDays(l) ? 'late' : 'out'), studentName(l.studentId) + ' · ' + l.due + '까지'));
     });
-    const setQty = n => { b.qty = n; save(); renderAll(); };
-    const minus = el('button', 'del', '－'), plus = el('button', 'del', '＋');
-    [minus, plus].forEach(x => { x.style.cssText = 'font-size:1.15em; font-weight:bold; color:var(--accent); padding:4px 8px'; });
+    const setQty = n => { const cur = lib.find(x => x.id === b.id); if (cur) cur.qty = n; save(); renderAll(); };
+    const minus = el('button', null, '－'), plus = el('button', null, '＋');
+    minus.type = plus.type = 'button';
     minus.title = '권수 줄이기'; plus.title = '권수 늘리기';
     minus.disabled = qty <= Math.max(1, outs.length);
-    if (minus.disabled) minus.style.opacity = '0.3';
     minus.addEventListener('click', () => setQty(qty - 1));
     plus.addEventListener('click', () => setQty(qty + 1));
-    const qtyBox = el('span', 'small'); qtyBox.append(minus, document.createTextNode(qty + '권'), plus);
+    const qtyBox = el('div', 'qty'); qtyBox.append(minus, document.createTextNode(qty + '권'), plus);
     const del = el('button', 'del', '✕ 삭제');
     armDelete(del, () => {
       if (loanOf(b.id)) { del.textContent = '빌려간 책은 반납 후 지울 수 있어요'; return; }
       lib = lib.filter(x => x.id !== b.id); save(); renderAll();
     });
-    right.appendChild(el('br')); right.appendChild(qtyBox); right.appendChild(del);
+    left.appendChild(qtyBox); right.appendChild(el('br')); right.appendChild(del);
     row.append(left, right);
     box.appendChild(row);
   });
@@ -1086,20 +1177,41 @@ document.getElementById('lib-form').addEventListener('submit', e => {
 document.getElementById('lib-barcode').addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); document.getElementById('lib-title').focus(); }
 });
+// 한 줄을 칸으로 나누기: 엑셀 복사(탭)면 탭으로만, 아니면 쉼표로 ("..." 안의 쉼표는 그대로)
+function splitCells(line) {
+  const sep = line.includes('\t') ? '\t' : ',', out = [];
+  let cur = '', q = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"' && (q || cur === '')) { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+    else if (c === sep && !q) { out.push(cur.trim()); cur = ''; }
+    else cur += c;
+  }
+  out.push(cur.trim());
+  return out;
+}
 document.getElementById('bulk-btn').addEventListener('click', () => {
   const lines = document.getElementById('bulk-text').value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-  let ok = 0; const errs = [];
+  let ok = 0, filled = 0; const errs = [];
   lines.forEach((line, i) => {
-    const parts = line.split(/\t|,/).map(x => x.trim());
+    const parts = splitCells(line);
     if (i === 0 && /바코드|barcode/i.test(parts[0])) return; // 제목 줄 건너뛰기
-    const err = addLibBook(parts[0], parts[1] || '', parts[2] === undefined || parts[2] === '' ? '' : Number(parts[2]), parts[3] === undefined || parts[3] === '' ? '' : Number(parts[3]), parts[4]);
+    const nums = parts.slice(2, 5);
+    if (nums.some(x => x !== '' && !(Number(x) >= 0))) { errs.push((i + 1) + '번째 줄: 레벨이나 포인트 자리가 숫자가 아니에요. 제목에 쉼표가 있으면 엑셀에서 바로 복사해 주세요.'); return; }
+    const lv = parts[2] ? Number(parts[2]) : '', pt = parts[3] ? Number(parts[3]) : '';
+    const had = lib.find(b => normCode(b.barcode) === normCode(parts[0]));
+    if (had) { // 이미 있는 책은 레벨과 포인트만 채움
+      if ((lv !== '' && lv !== had.level) || (pt !== '' && pt !== had.points)) { if (lv !== '') had.level = lv; if (pt !== '') had.points = pt; filled++; }
+      return;
+    }
+    const err = addLibBook(parts[0], parts[1] || '', lv, pt, parts[4]);
     if (err) errs.push((i + 1) + '번째 줄: ' + err); else ok++;
   });
   save(); renderAll();
   const m = document.getElementById('bulk-msg');
   m.className = 'msg' + (errs.length ? ' bad' : '');
-  m.textContent = '✓ ' + ok + '권 등록했어요.' + (errs.length ? ' 못 한 줄: ' + errs.slice(0, 5).join(' / ') + (errs.length > 5 ? ' 외 ' + (errs.length - 5) + '줄' : '') : '');
-  if (ok && !errs.length) document.getElementById('bulk-text').value = '';
+  m.textContent = '✓ 새 책 ' + ok + '가지를 등록했어요.' + (filled ? ' 있던 책 ' + filled + '가지의 레벨·포인트를 채웠어요.' : '') + (errs.length ? ' 못 한 줄: ' + errs.slice(0, 5).join(' / ') + (errs.length > 5 ? ' 외 ' + (errs.length - 5) + '줄' : '') : '');
+  if ((ok || filled) && !errs.length) document.getElementById('bulk-text').value = '';
 });
 document.getElementById('loan-days').value = settings.loanDays;
 document.getElementById('days-form').addEventListener('submit', e => {
@@ -1261,86 +1373,165 @@ function setVar(k, v) {
   else if (k === 'comments') comments = v; else if (k === 'lib') lib = v; else if (k === 'loans') loans = v;
   else if (k === 'settings') { settings = v; document.getElementById('loan-days').value = settings.loanDays; }
 }
-let cloudReady = false, cloudTimer = null, cloudBusy = false;
-const cloudSent = {};
+let cloudReady = false, cloudTimer = null, cloudBusy = false, cloudAgain = false, needRender = false;
+// 서버에서 마지막으로 본 내용. 이것과 견주어 '여기서 고친 것'과 '다른 컴퓨터가 고친 것'을 구별함
+let base = load('rd-base', null), baseAt = load('rd-base-at', {});
+const netErr = e => !e.status || e.status >= 500 || /fetch|network/i.test(e.message || '');
+const copy = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+// 서버(jsonb)는 칸 순서를 바꾸므로 순서와 상관없이 비교
+const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x)
+  ? Object.keys(x).sort().reduce((o, n) => { o[n] = x[n]; return o; }, {}) : x);
+const same = (a, b) => canon(a) === canon(b);
+function mergeObj(b, m, t) { // 칸마다: 여기서 고쳤으면 내 것, 아니면 서버 것
+  const out = {};
+  new Set([...Object.keys(t), ...Object.keys(m)]).forEach(k => {
+    const v = same(m[k], b[k]) ? t[k] : m[k];
+    if (v !== undefined) out[k] = v;
+  });
+  return out;
+}
+function mergeData(b, m, t) {
+  if (t === undefined) return m;
+  if (!Array.isArray(t)) return mergeObj(b || {}, m, t);
+  const B = new Map((b || []).map(x => [x.id, x])), M = new Map(m.map(x => [x.id, x])), T = new Map(t.map(x => [x.id, x]));
+  const out = [];
+  T.forEach((x, id) => {
+    const mine = M.get(id), old = B.get(id);
+    if (mine) out.push(!old || same(mine, old) ? x : same(x, old) ? mine : mergeObj(old, mine, x));
+    else if (!old || !same(x, old)) out.push(x); // 서버에 새로 생겼거나 다른 곳에서 고친 것 (내가 지운 것은 뺌)
+  });
+  M.forEach((x, id) => {
+    if (T.has(id)) return;
+    const old = B.get(id);
+    if (!old || !same(x, old)) out.push(x); // 여기서 새로 만들었거나 고친 것
+  });
+  return out;
+}
 function cloudMsg(t, bad) {
-  document.getElementById('cloud-bar').textContent = t;
+  const c = document.getElementById('cloud-bar'); c.textContent = t; c.className = bad ? 'bad' : '';
   const m = document.getElementById('cloud-status'); m.className = bad ? 'msg bad' : 'msg'; m.textContent = t;
 }
-function cloudQueue() { if (!cloudReady) return; clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudPush, 700); }
-async function cloudPush() {
+const unsent = () => !base || CLOUD_KEYS.some(k => !same(getVar(k), base[k]));
+function cloudQueue(ms) { if (!cloudReady) return; if (!ms && !document.getElementById('cloud-bar').className) cloudMsg('☁️ 저장하고 있어요…'); clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudSync, ms || 700); }
+function keepLocal() {
+  try {
+    CLOUD_KEYS.forEach(k => localStorage.setItem('rd-' + k, JSON.stringify(getVar(k))));
+    localStorage.setItem('rd-base', JSON.stringify(base)); localStorage.setItem('rd-base-at', JSON.stringify(baseAt));
+  } catch (e) {}
+}
+function renderSoon() {
+  const a = document.activeElement;
+  if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || (a.tagName === 'INPUT' && a.id !== 'scan-input'))) needRender = true;
+  else { needRender = false; renderAll(); }
+}
+document.addEventListener('focusout', () => setTimeout(() => { if (needRender) renderSoon(); }, 300));
+async function cloudSync() {
   if (!cloudReady) return;
-  if (cloudBusy) { cloudQueue(); return; }
-  cloudBusy = true;
-  const rows = [];
-  for (const k of CLOUD_KEYS) { const j = JSON.stringify(getVar(k)); if (cloudSent[k] !== j) rows.push({ key: k, data: getVar(k), _j: j }); }
-  if (rows.length) {
-    const { error } = await sb.from('library_state').upsert(rows.map(r => ({ key: r.key, data: r.data })), { onConflict: 'academy_id,key' });
-    if (error) cloudMsg('☁️ 서버에 저장하지 못했어요. 이 컴퓨터에는 남아 있어요. 인터넷을 확인해 주세요.', true);
-    else { rows.forEach(r => cloudSent[r.key] = r._j); cloudMsg('☁️ 자람 서버에 저장됨 · ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })); }
+  if (cloudBusy) { cloudAgain = true; return; }
+  cloudBusy = true; clearTimeout(cloudTimer);
+  try {
+    let done = false;
+    for (let i = 0; i < 6 && !done; i++) done = await cloudOnce();
+    if (!done) throw new Error('busy');
+    cloudMsg('☁️ 자람 서버에 저장됨 · ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }));
+  } catch (e) {
+    if (e.message === 'login') {
+      cloudMsg('⚠️ 로그인이 풀렸어요. 다시 로그인해 주세요. 적은 기록은 이 컴퓨터에 남아 있어요.', true);
+      cloudReady = false; document.getElementById('login').style.display = '';
+    } else {
+      cloudMsg(unsent() ? '⚠️ 아직 서버에 못 올린 기록이 있어요. 인터넷이 되면 저절로 올려요.' : '⚠️ 서버에 연결되지 않았어요. 저절로 다시 연결해요.', true);
+      cloudQueue(10000);
+    }
   }
   cloudBusy = false;
+  if (cloudAgain) { cloudAgain = false; cloudQueue(); }
 }
-async function cloudPull() {
-  const { data, error } = await sb.from('library_state').select('key,data');
-  if (error) throw error;
-  let changed = false;
-  data.forEach(r => {
-    if (!CLOUD_KEYS.includes(r.key)) return;
-    const j = JSON.stringify(r.data), mine = JSON.stringify(getVar(r.key));
-    if (j === mine) { cloudSent[r.key] = j; return; }
-    if (cloudReady && cloudSent[r.key] !== undefined && cloudSent[r.key] !== mine) return; // 여기서 고친 게 아직 안 올라감
-    setVar(r.key, r.data); cloudSent[r.key] = j; changed = true;
-  });
-  if (changed) {
-    try { CLOUD_KEYS.forEach(k => localStorage.setItem('rd-' + k, JSON.stringify(getVar(k)))); } catch (e) {}
-    const a = document.activeElement;
-    if (!(a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.id !== 'scan-input')))) renderAll();
+// 한 번 맞추기. 그 사이 다른 컴퓨터가 먼저 저장했으면 false (다시 받아 합침)
+async function cloudOnce() {
+  const head = await sb.from('library_state').select('key,updated_at,academy_id');
+  if (head.error) throw head.error;
+  if (!head.data.length && base) throw new Error('login'); // 로그인이 풀리면 빈 목록이 옴
+  const aid = head.data.length ? head.data[0].academy_id : null;
+  let old = localStorage.getItem('rd-academy');
+  if (base && aid && old && old !== aid) { base = null; baseAt = {}; CLOUD_KEYS.forEach(k => setVar(k, k === 'comments' ? {} : k === 'settings' ? { loanDays: 7 } : [])); }
+  const first = !base;
+  if (first) base = {};
+  if (aid) try { localStorage.setItem('rd-academy', aid); } catch (e) {}
+  const want = head.data.filter(r => CLOUD_KEYS.includes(r.key) && baseAt[r.key] !== r.updated_at).map(r => r.key);
+  let rows = [];
+  if (want.length) {
+    const got = await sb.from('library_state').select('key,data,updated_at').in('key', want);
+    if (got.error) { if (first) base = null; throw got.error; }
+    rows = got.data;
   }
-  return data.length;
+  let changed = false;
+  rows.forEach(r => {
+    const mine = getVar(r.key);
+    // 예전 프로그램에서 넘어온 첫 번째: 서버 것을 쓰되, 못 올린 대출·독서·진단 기록은 살림
+    const merged = first && !['loans', 'books', 'srs'].includes(r.key) ? r.data : mergeData(first ? undefined : base[r.key], mine, r.data);
+    if (!same(merged, mine)) { setVar(r.key, copy(merged)); changed = true; }
+    base[r.key] = copy(r.data); baseAt[r.key] = r.updated_at;
+  });
+  keepLocal();
+  if (changed) renderSoon();
+  let ok = true;
+  for (const k of CLOUD_KEYS) {
+    if (same(getVar(k), base[k])) continue;
+    const send = copy(getVar(k));
+    const q = baseAt[k]
+      ? await sb.from('library_state').update({ data: send }).eq('key', k).eq('updated_at', baseAt[k]).select('key,updated_at')
+      : await sb.from('library_state').insert({ key: k, data: send }).select('key,updated_at');
+    if (q.error) { if (q.error.code === '23505') { ok = false; continue; } throw q.error; }
+    if (!q.data.length) { ok = false; continue; } // 다른 컴퓨터가 먼저 저장함
+    base[k] = send; baseAt[k] = q.data[0].updated_at; keepLocal();
+  }
+  return ok;
 }
 async function cloudStart() {
   document.getElementById('login').style.display = 'none';
-  try {
-    const n = await cloudPull();
-    cloudReady = true;
-    cloudMsg('☁️ 자람 서버에 연결됨 · 고치는 내용은 바로 저장돼요');
-    if (!n || CLOUD_KEYS.some(k => cloudSent[k] !== JSON.stringify(getVar(k)))) cloudPush();
-  } catch (e) {
-    cloudMsg('☁️ 자람 서버에 연결하지 못했어요. 지금은 이 컴퓨터에만 저장돼요.', true);
-  }
+  cloudReady = true;
+  await cloudSync();
 }
 if (sb) {
-  sb.auth.getSession().then(({ data }) => {
-    if (data.session) cloudStart();
+  sb.auth.getSession().then(({ data, error }) => {
+    if (data.session || (error && netErr(error))) cloudStart();
     else { document.getElementById('login').style.display = ''; document.getElementById('login-email').focus(); }
   });
   document.getElementById('login-form').addEventListener('submit', async e => {
     e.preventDefault();
     const m = document.getElementById('login-msg'); m.className = 'msg'; m.textContent = '로그인 중…';
     const { error } = await sb.auth.signInWithPassword({ email: document.getElementById('login-email').value.trim(), password: document.getElementById('login-pw').value });
-    if (error) { m.className = 'msg bad'; m.textContent = '이메일이나 비밀번호가 맞지 않아요.'; return; }
+    if (error) { m.className = 'msg bad'; m.textContent = netErr(error) ? '인터넷에 연결되지 않았어요. 연결을 확인하고 다시 눌러 주세요.' : '이메일이나 비밀번호가 맞지 않아요.'; return; }
     document.getElementById('login-pw').value = '';
     cloudStart();
   });
   document.getElementById('logout-btn').addEventListener('click', async () => {
-    await sb.auth.signOut(); cloudReady = false; location.reload();
+    cloudReady = false; await sb.auth.signOut(); location.reload();
   });
   // 다른 컴퓨터에서 고친 내용을 1분마다, 그리고 창으로 돌아올 때 가져오기
-  setInterval(() => { if (cloudReady) cloudPull().catch(() => {}); }, 60000);
-  window.addEventListener('focus', () => { if (cloudReady) cloudPull().catch(() => {}); });
+  setInterval(() => { if (cloudReady) cloudSync(); }, 60000);
+  window.addEventListener('focus', () => { if (cloudReady) cloudSync(); });
+  window.addEventListener('online', () => { if (cloudReady) cloudSync(); });
   document.getElementById('import-btn').addEventListener('click', async () => {
     const m = document.getElementById('import-msg');
     if (!cloudReady) { m.className = 'msg bad'; m.textContent = '먼저 로그인해 주세요.'; return; }
     const { data, error } = await sb.from('students').select('id,name,grade,en_name').eq('status', '재원').order('name');
     if (error) { m.className = 'msg bad'; m.textContent = '학생 명단을 불러오지 못했어요.'; return; }
-    let added = 0;
-    data.forEach(r => {
-      if (students.some(s => s.zid === r.id || s.name === r.name)) return;
-      students.push({ id: newId(), zid: r.id, name: r.name, no: '', cls: r.grade || '', zpdLow: '', zpdHigh: '', goal: '' });
+    let added = 0, linked = 0;
+    const free = data.filter(r => { // 이미 연결된 학생은 영어 이름만 채움
+      const s = students.find(x => x.zid === r.id); if (!s) return true;
+      if (r.en_name && s.en !== r.en_name) { s.en = r.en_name; linked++; }
+      return false;
+    });
+    free.forEach(r => {
+      // 손으로 넣은 학생(자람 번호 없음)은 이름이 같으면 연결하고, 이름이 같아도 이미 다른 학생과 연결됐으면 새로 더함
+      const same = students.filter(s => !s.zid && s.name === r.name);
+      const s = same.find(x => x.cls === r.grade) || same[0];
+      if (s) { s.zid = r.id; s.en = r.en_name || ''; linked++; return; }
+      students.push({ id: 'z-' + r.id, zid: r.id, name: r.name, en: r.en_name || '', no: '', cls: r.grade || '', zpdLow: '', zpdHigh: '', goal: '' });
       added++;
     });
-    if (added) { save(); renderAll(); }
+    if (added || linked) { save(); renderAll(); }
     m.className = 'msg'; m.textContent = '✓ 재원생 ' + data.length + '명 중 ' + added + '명을 새로 더했어요.';
   });
 } else {
