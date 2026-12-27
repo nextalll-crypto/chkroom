@@ -696,7 +696,7 @@
     var next = new Date(d); next.setMonth(next.getMonth() + C.retestMonths);
     var name = w.kind === 'member' ? (w.name || '학생 번호 ' + w.no) : w.name;
     var head = '<header class="s-head"><div class="s-brand"><span class="mark">IVY</span><div><b>' + A.name + '</b><small>' + A.en + '</small></div></div>' +
-      '<div class="s-title"><small>IVY ENGLISH NAVIGATION REPORT</small><b>아이비 영어 내비게이션 결과지</b></div></header>';
+      '<div class="s-title"><span class="ivelt ivelt-sm" role="img" aria-label="IVELT 아이비 영어 레벨테스트"><b class="ivelt-w" aria-hidden="true"><i>I</i><i>V</i><i>E</i><i>L</i><i>T</i></b><small>아이비 영어 레벨테스트</small></span><b>아이비 영어 내비게이션 결과지</b></div></header>';
     var p1 = '<div class="a4">' + head +
       '<table class="s-info"><tr><th>이름</th><td>' + esc(name) + '</td><th>학년</th><td>' + esc(r.grade) + '</td><th>구분</th><td>' + (w.kind === 'member' ? '재원생' : '외부 학생 (체험 응시)') + '</td></tr>' +
       '<tr><th>응시일</th><td>' + dateStr + '</td><th>시험</th><td>' + C.forms[r.form].name + ' ' + r.answers.length + '문항</td><th>소요 시간</th><td>' + Math.max(1, Math.round(r.durationSec / 60)) + '분</td></tr></table>' +

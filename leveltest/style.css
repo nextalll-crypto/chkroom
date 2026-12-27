@@ -116,8 +116,6 @@ main{max-width:1080px;margin:0 auto;padding:24px 24px 40px}
   background:radial-gradient(900px 420px at 85% 10%,rgba(255,159,28,.22),transparent 60%),radial-gradient(700px 500px at 0% 100%,rgba(14,165,233,.18),transparent 60%),linear-gradient(180deg,#5b56e8 0%,#4740d4 45%,#2c2791 100%)}
 .hero-band::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(180deg,#000 30%,transparent 95%);-webkit-mask-image:linear-gradient(180deg,#000 30%,transparent 95%)}
 .hero-in{position:relative;max-width:1080px;margin:0 auto;padding:56px 24px 64px;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
-.eyebrow-dark{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.14em;background:#ffffff1a;border:1px solid #ffffff38;border-radius:999px;padding:7px 14px}
-.eyebrow-dark i{width:8px;height:8px;border-radius:50%;background:var(--ye);box-shadow:0 0 0 4px rgba(255,210,63,.25);animation:blink 2s infinite}
 @keyframes blink{50%{opacity:.4}}
 .hero-copy h1{font-size:clamp(34px,5vw,54px);line-height:1.2;letter-spacing:-.035em;font-weight:800;margin:20px 0 16px}
 .hero-copy h1 em{font-style:normal;background:linear-gradient(90deg,#ffd23f,#ff9f1c);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -492,7 +490,7 @@ body.sheet-open{overflow:hidden}
 @media (max-width:840px){.a4{zoom:.5}}
 .s-head{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#5b56e8,#3a34b8);color:#fff;border-radius:12px;padding:11px 16px;margin-bottom:9px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .s-brand{display:flex;align-items:center;gap:10px}.s-brand b{display:block;font-size:17px}.s-brand small{font-size:10px;opacity:.8;letter-spacing:.06em}
-.s-title{text-align:right}.s-title small{display:block;font-size:9px;letter-spacing:.18em;opacity:.8;font-weight:700}.s-title b{font-size:20px;font-weight:800}
+.s-title{display:flex;align-items:center;gap:12px}.s-title>b{font-size:20px;font-weight:800}
 .s-info{width:100%;border-collapse:collapse;margin-bottom:9px;font-size:12px}
 .s-info th{background:#f5f5fc;color:#4740d4;font-weight:800;padding:5px 8px;border:1px solid #e7e7f2;white-space:nowrap;width:1%}
 .s-info td{padding:5px 10px;border:1px solid #e7e7f2;font-weight:600}
@@ -699,3 +697,17 @@ body.sheet-open{overflow:hidden}
 }
 /* 휴대폰에서 결과지 미리보기가 옆으로 잘리지 않게 */
 @media screen and (max-width:430px){.a4{zoom:.42}}
+
+/* 시험 이름표 IVELT (IVy English Level Test): 보라 바탕 위 흰 조각에 색 글자 */
+.ivelt{display:inline-flex;flex-direction:column;align-items:center;gap:5px;background:#fff;border-radius:14px;padding:11px 16px 10px;line-height:1;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ivelt .ivelt-w{display:block;font-size:34px;font-weight:900;letter-spacing:.02em}
+.ivelt .ivelt-w i{font-style:normal;color:#b3262e}
+.ivelt .ivelt-w i:nth-child(3){color:#e8711a}
+.ivelt .ivelt-w i:nth-child(4){color:#cf9200}
+.ivelt .ivelt-w i:nth-child(5){color:#2e8b3d}
+.ivelt small{font-size:12.5px;font-weight:700;letter-spacing:0;color:#1d2140;opacity:1;white-space:nowrap}
+.ivelt-sm{gap:3px;border-radius:8px;padding:6px 10px 5px}
+.ivelt-sm .ivelt-w{font-size:19px}
+.ivelt-sm small{font-size:9px}
+.report-head .ivelt{margin-bottom:10px}
+.report-head .ivelt small{font-size:11px;letter-spacing:0;font-weight:700;opacity:1}
