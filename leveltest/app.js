@@ -273,7 +273,7 @@
     $('topCount').textContent = n + ' / ' + total;
     $('progressBar').style.width = (S.answers.length / total * 100) + '%';
     renderDtabs();
-    var chip = $('qChip'); chip.textContent = d.name + ' · ' + d.en; chip.style.background = d.color;
+    var chip = $('qChip'); chip.textContent = d.name + ' · ' + d.en; chip.style.setProperty('--c', d.color);
     $('qNum').textContent = 'QUESTION ' + n;
     var ask = it.ask || (it.d === 'LSN' || it.say ? '잘 듣고 물음에 알맞은 답을 고르세요.' : it.p ? '글을 읽고 물음에 알맞은 답을 고르세요.' : '알맞은 답을 고르세요.');
     $('qAsk').textContent = ask;
@@ -288,11 +288,13 @@
     if (it.kid && view.plays === 0) setTimeout(function () { if (view && view.item === it && view.plays === 0) $('listenBtn').click(); }, 600);
 
     var pics = view.opts.every(isPic);
+    // 보기 번호는 1~4. 보기가 숫자(시각·나이)이거나 개수를 세는 그림이면 번호와 헷갈리므로 A~D
+    var keys = pics || view.opts.some(function (o) { return /^\s*\d/.test(o); }) ? 'ABCD' : '1234';
     var box = $('options'); box.innerHTML = ''; box.classList.toggle('pics', pics);
     view.opts.forEach(function (o, i) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'opt' + (pics ? ' pic' : ''); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
-      b.innerHTML = '<span class="key">' + 'ABCD'[i] + '</span><span class="otext">' + esc(o) + '</span>';
+      b.innerHTML = '<span class="key">' + keys[i] + '</span><span class="otext">' + esc(o) + '</span>';
       b.addEventListener('click', function () { choose(i); });
       box.appendChild(b);
     });
@@ -369,7 +371,7 @@
     var w = p.who, name = w.name + ' 학생', isM = w.kind === 'member', inp = $('resumeSecret');
     inp.type = isM ? 'password' : 'tel'; inp.value = '';
     inp.placeholder = isM ? '원생 비밀번호' : '보호자 연락처';
-    $('resumeTitle').textContent = name + '이(가) 풀던 시험이 있어요';
+    $('resumeTitle').textContent = name + '이 풀던 시험이 있어요';
     $('resumeSub').textContent = p.S.answers.length + '문항까지 풀었어요 · ' + Math.round(mins) + '분 전 · ' + (isM ? '원생 비밀번호를' : '보호자 연락처를') + ' 다시 넣으면 이어서 풀 수 있어요';
     $('resumeBox').hidden = false;
     inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); $('resumeBtn').click(); } };
@@ -563,7 +565,7 @@
     }).join('');
     $('weaknesses').innerHTML = weak.length ? weak.map(function (o) {
       return '<div class="sw-item" style="--c:' + o.dm.color + '"><b>' + IVY.icon('target') + o.dm.name + ' ' + Math.round(o.x.score) + '점</b><p>' + o.dm.tip + '</p></div>';
-    }).join('') : '<p class="muted">모든 영역이 고르게 높아요. 지금처럼 꾸준히 읽기를 이어 가세요.</p>';
+    }).join('') : '<p class="muted">' + evenNote(an) + ' 지금처럼 꾸준히 읽기를 이어 가세요.</p>';
 
     drawChart(r.answers, S ? S.order : C.domains.map(function (x) { return x.id; }), chartTop(r));
 
@@ -600,33 +602,42 @@
     setTimeout(function () { var a = document.getElementById('ringArc'); if (a) a.style.strokeDashoffset = len * (1 - v / 100); }, 60);
   }
 
+  /* 영역 색을 글씨에 쓸 때는 같은 색을 진하게 (흰 바탕에서 또렷하게) */
+  function dark(hex) {
+    var ink = [29, 33, 64];
+    return 'rgb(' + [1, 3, 5].map(function (p, i) { return Math.round(parseInt(hex.substr(p, 2), 16) * .6 + ink[i] * .4); }).join(',') + ')';
+  }
+
   function chartSVG(answers, order, W, top) {
     top = top || 5;
     var real = answers.filter(function (a) { return !a.skipped; });
-    var H = W < 500 ? 230 : 260, pl = 40, pr = 12, pt = 30, pb = 30, n = real.length;
-    var x = function (i) { return pl + (W - pl - pr) * (n <= 1 ? 0.5 : i / (n - 1)); };
+    var H = W < 500 ? 240 : 270, pl = 40, pr = 12, pt = 40, pb = 30, n = real.length;
+    var dot = Math.max(2.8, Math.min(W < 500 ? 4.5 : 6, (W - pl - pr - 24) / Math.max(1, n - 1) * .46));   // 문항이 많아도 점이 겹치지 않게
+    var x = function (i) { return pl + 12 + (W - pl - pr - 24) * (n <= 1 ? 0.5 : i / (n - 1)); };
     var y = function (v) { return pt + (H - pt - pb) * (1 - (v - 1) / (top - 1)); };
     var g = '', start = 0;
     order.forEach(function (id) {
       var cnt = real.filter(function (a) { return a.d === id; }).length; if (!cnt) return;
       var x0 = start === 0 ? pl : (x(start - 1) + x(start)) / 2, x1 = start + cnt >= n ? W - pr : (x(start + cnt - 1) + x(start + cnt)) / 2;
-      g += '<rect x="' + x0 + '" y="' + (pt - 22) + '" width="' + (x1 - x0) + '" height="' + (H - pb - pt + 22) + '" fill="' + DOM[id].color + '" opacity=".07"/>' +
-        '<text x="' + ((x0 + x1) / 2) + '" y="' + (pt - 8) + '" font-size="12" font-weight="700" fill="' + DOM[id].color + '" text-anchor="middle">' + DOM[id].name + '</text>';
+      g += '<rect x="' + x0 + '" y="' + (pt - 32) + '" width="' + (x1 - x0) + '" height="' + (H - pb - pt + 32) + '" fill="' + DOM[id].color + '" opacity=".07"/>' +
+        '<text x="' + ((x0 + x1) / 2) + '" y="' + (pt - 16) + '" font-size="12" font-weight="700" fill="' + dark(DOM[id].color) + '" text-anchor="middle">' + DOM[id].name + '</text>';
       start += cnt;
     });
-    for (var v = 1; v <= top; v++) g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#eceaf6"/><text x="' + (pl - 8) + '" y="' + (y(v) + 4) + '" font-size="11" fill="#9a9db6" text-anchor="end">L' + v + '</text>';
+    for (var v = 1; v <= top; v++) g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#eceaf6"/><text x="' + (pl - 8) + '" y="' + (y(v) + 4) + '" font-size="11" fill="#636883" text-anchor="end">L' + v + '</text>';
     g += '<path d="' + real.map(function (a, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(a.lv).toFixed(1); }).join(' ') + '" fill="none" stroke="#c9c7e6" stroke-width="2.5" stroke-linejoin="round"/>';
     real.forEach(function (a, i) {
-      g += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(a.lv).toFixed(1) + '" r="' + (W < 500 ? 4.5 : 6) + '" fill="' + (a.correct ? '#10b981' : '#ef4444') + '" stroke="#fff" stroke-width="2"/>';
+      g += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(a.lv).toFixed(1) + '" r="' + dot.toFixed(1) + '" fill="' + (a.correct ? '#10b981' : '#fff') + '" stroke="' + (a.correct ? '#fff' : '#ef4444') + '" stroke-width="' + (dot < 4 ? 1.4 : a.correct ? 2 : 2.5) + '"/>';
     });
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="문제 난이도 변화">' + g + '</svg>' +
-      '<div class="legend"><span><b style="color:#10b981">●</b> 맞힘</span><span><b style="color:#ef4444">●</b> 틀림</span><span>가로: 문제 순서 · 세로: 난이도 L1~L' + top + '</span></div>';
+      '<div class="legend"><span><b style="color:#10b981">●</b> 맞힘</span><span><b style="color:#ef4444">○</b> 틀림</span><span>가로: 문제 순서 · 세로: 난이도 L1~L' + top + '</span></div>';
   }
   function drawChart(answers, order, top) {
     $('chart').innerHTML = chartSVG(answers, order, Math.round(Math.min(860, Math.max(320, $('chart').clientWidth || 860))), top);
   }
 
   /* ---------- 학부모용 A4 결과지 ---------- */
+  /* 보완할 점이 따로 없을 때: 점수가 정말 높을 때만 '높아요' 라고 말함 */
+  function evenNote(an) { return an.list.every(function (o) { return o.x.score >= 75; }) ? '모든 영역이 고르게 높아요.' : '영역마다 점수가 고르게 나왔어요.'; }
   function analysis(sc) {
     var list = C.domains.filter(function (dm) { return !sc.domains[dm.id].na; }).map(function (dm) { return { dm: dm, x: sc.domains[dm.id] }; });
     var sorted = list.slice().sort(function (a, b) { return b.x.score - a.x.score; });
@@ -676,7 +687,7 @@
     var r = 64, len = 2 * Math.PI * r;
     return '<svg viewBox="0 0 160 160" width="' + size + '" height="' + size + '"><circle cx="80" cy="80" r="' + r + '" stroke="#eeedfb" stroke-width="14" fill="none"/>' +
       '<circle cx="80" cy="80" r="' + r + '" stroke="' + color + '" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="' + len + '" stroke-dashoffset="' + (len * (1 - v / 100)) + '" transform="rotate(-90 80 80)"/>' +
-      '<text x="80" y="88" text-anchor="middle" font-size="44" font-weight="900" fill="#1d2140">' + Math.round(v) + '</text><text x="80" y="110" text-anchor="middle" font-size="11" fill="#7a7f9a">종합 지수 / 100</text></svg>';
+      '<text x="80" y="88" text-anchor="middle" font-size="44" font-weight="900" fill="#1d2140">' + Math.round(v) + '</text><text x="80" y="110" text-anchor="middle" font-size="11" fill="#636883">종합 지수 / 100</text></svg>';
   }
 
   function buildSheet(r, withDetail) {
@@ -698,7 +709,7 @@
       '<h3><span>1</span>영역별 진단 결과</h3><table class="s-dom"><tr><th>영역</th><th>점수</th><th class="w">점수 막대</th><th>도달 난이도</th><th>맞힌 문항</th><th>평가</th></tr>' +
       an.list.map(function (o) {
         var st = status(o.x, sc.kids);
-        return '<tr><td><b style="color:' + o.dm.color + '">' + o.dm.name + '</b><small>' + o.dm.what + '</small></td><td class="num">' + Math.round(o.x.score) + '</td>' +
+        return '<tr><td><b style="color:' + dark(o.dm.color) + '">' + o.dm.name + '</b><small>' + o.dm.what + '</small></td><td class="num">' + Math.round(o.x.score) + '</td>' +
           '<td class="w"><div class="s-bar"><i style="width:' + Math.max(2, o.x.score) + '%;background:' + o.dm.color + '"></i></div></td>' +
           '<td>L' + o.x.reached.toFixed(1) + '</td><td>' + o.x.right + ' / ' + o.x.total + '</td><td><span class="s-st" style="--c:' + st[1] + '">' + st[0] + '</span></td></tr>' +
           '';
@@ -709,7 +720,7 @@
         return '<p class="s-pt good"><b>' + o.dm.name + '</b> ' + (o.x.score >= 50 ? o.dm.good : '여러 영역 가운데 가장 힘을 낸 영역이에요.') + '</p>';
       }).join('') + '</div><div><h3><span>3</span>보완할 점</h3>' + (an.weak.length ? an.weak.map(function (o) {
         return '<p class="s-pt"><b>' + o.dm.name + '</b> ' + o.dm.tip + '</p>';
-      }).join('') : '<p class="s-pt good">모든 영역이 고르게 높아요.</p>') + '</div></div>' +
+      }).join('') : '<p class="s-pt good">' + evenNote(an) + '</p>') + '</div></div>' +
 
       '<h3><span>4</span>학습 안내 <small>' + sc.glName + ' 레벨 · AR 약 ' + sc.AR.toFixed(1) + '</small></h3>' + guideHTML(sc, true) +
 
@@ -718,6 +729,13 @@
 
     if (!withDetail) return p1;
     var th = '<tr><th>#</th><th>영역</th><th>난이도</th><th>문제</th><th>학생 답</th><th>정답</th><th></th></tr>';
+    // 긴 문제가 많아도 인쇄할 때 아래가 잘리지 않게, 줄 높이를 어림해 쪽을 나눔
+    var lines = function (s, per) { var n = 0; String(s || '').split('').forEach(function (ch) { n += ch > '\u1100' ? 1.8 : 1; }); return Math.ceil(n / per) || 1; };
+    var tall = r.answers.map(function (x) {
+      if (x.skipped) return 24;
+      var it = itemById(x.id) || {};
+      return 8 + 16.5 * Math.max(lines(it.q, 46), lines(x.picked, 25), lines(x.answer, 25));
+    });
     var rows = r.answers.map(function (x) {
       if (x.skipped) return '<tr><td>' + x.order + '</td><td>' + DOM[x.d].name + '</td><td colspan="5">조기 종료로 풀지 않음</td></tr>';
       var it = itemById(x.id) || {};
@@ -725,7 +743,9 @@
     });
     var pages = '', first = true;
     while (rows.length) {
-      var chunk = rows.splice(0, first ? 15 : 28);
+      var room = first ? 600 : 940, cnt = 0;
+      while (cnt < rows.length && (cnt === 0 || room >= tall[cnt])) { room -= tall[cnt]; cnt++; }
+      var chunk = rows.splice(0, cnt); tall.splice(0, cnt);
       pages += '<div class="a4">' + head +
         (first ? '<h3><span>5</span>문제 난이도 변화</h3><div class="s-chart">' + chartSVG(r.answers, C.domains.map(function (x) { return x.id; }), 700, chartTop(r)) + '</div><h3><span>6</span>문제별 결과</h3>' : '<h3><span>6</span>문제별 결과 (이어서)</h3>') +
         '<table class="s-detail">' + th + chunk.join('') + '</table></div>';
