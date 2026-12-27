@@ -7,8 +7,8 @@ var IVY = window.IVY = window.IVY || {};
 IVY.config = {
   academyName: '아이비어학원',
   testName: '영어 내비게이션',              // 화면 이름: 아이비 영어 내비게이션 (다른 학원이 쓰면 학원 이름만 바꿈)
-  tagline: '우리 아이 영어, 지금 어디쯤일까요? 딱 맞는 반과 책을 찾아 드려요.',
-  scoringVersion: 'v2.5',
+  tagline: '우리 아이 영어, 지금 어디쯤일까요? 지금 수준과 알맞은 공부 방법을 알려 드려요.',
+  scoringVersion: 'v2.6',
 
   /* 영역과 출제 순서: 어휘 → 듣기 → 문법 → 독해 (순서를 바꾸려면 줄 순서만 바꾸면 됨) */
   domains: [
@@ -30,12 +30,12 @@ IVY.config = {
       tip:  '내 수준에 맞는 책을 매일 15분 읽고, 다 읽은 뒤 한 줄로 줄거리를 말해 보세요.' }
   ],
 
-  /* 시험 형태 */
+  /* 시험 형태. maxGl = 다 맞혔을 때 나오는 가장 높은 학년 레벨 (1=초1, 3=초3, 6=초6, 9=중3) */
   forms: {
-    STANDARD: { name: '기본형', minutes: '30~40분', counts: { VOC: 10, LSN: 8, GRM: 10, RDG: 12 } },
-    MIDDLE:   { name: '중등형', minutes: '약 40분', maxLevel: 7, counts: { VOC: 10, LSN: 8, GRM: 10, RDG: 12 } },   // 난이도 6(중1~중2), 7(중3)까지
-    SHORT:    { name: '단축형', minutes: '약 20분', counts: { VOC: 6,  LSN: 6, GRM: 4,  RDG: 8 } },
-    KIDS:     { name: '유아형', minutes: '약 10분', kidOnly: true, maxLevel: 2, counts: { VOC: 6, LSN: 6, GRM: 0, RDG: 0 } }  // 듣고 그림 고르기만
+    STANDARD: { name: '기본형', minutes: '30~40분', maxGl: 6, counts: { VOC: 10, LSN: 8, GRM: 10, RDG: 12 } },
+    MIDDLE:   { name: '중등형', minutes: '약 40분', maxLevel: 7, maxGl: 9, counts: { VOC: 10, LSN: 8, GRM: 10, RDG: 12 } },   // 난이도 6(중1~중2), 7(중3)까지
+    SHORT:    { name: '단축형', minutes: '약 20분', maxGl: 3, counts: { VOC: 6,  LSN: 6, GRM: 4,  RDG: 8 } },
+    KIDS:     { name: '유아형', minutes: '약 10분', kidOnly: true, maxLevel: 2, maxGl: 1, counts: { VOC: 6, LSN: 6, GRM: 0, RDG: 0 } }  // 듣고 그림 고르기만
   },
 
   /* 학년: 시험 형태와 시작 난이도 (초등 L1~L5, 중등형은 L7까지) */

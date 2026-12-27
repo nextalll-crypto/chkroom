@@ -6,7 +6,7 @@
   var IVY = window.IVY, C = IVY.config, E = IVY.Engine;
   var $ = function (id) { return document.getElementById(id); };
   var DOM = {}; C.domains.forEach(function (d) { DOM[d.id] = d; });
-  var SAVE_KEY = 'ivyLT_progress', PREF_KEY = 'ivyLT_timerVisible';
+  var SAVE_KEY = 'ivyLT_progress', PREF_KEY = 'ivyLT_timerVisible', PEND_KEY = 'ivyLT_pending';
 
   /* ---------- 홈페이지 안(iframe)에 넣었을 때 ---------- */
   var embedded = window.self !== window.top || /[?&]embed=1/.test(location.search);
@@ -202,7 +202,23 @@
   var view = null;         // 지금 보이는 문제 { item, opts, plays, shownAt }
   var choice = null, timerId = null;
 
-  function studentKey(w) { return w.kind === 'member' ? (w.no ? 'm:' + w.no : 'm:' + w.name + ':' + (w.grade && w.grade.id || '')) : 't:' + w.name + ':' + String(w.phone).replace(/\D/g, ''); }
+  /* 지난 문항 기록의 이름표: 이름·전화번호가 그대로 남지 않게 알아볼 수 없는 숫자로 바꿔 씀 */
+  function hash(t) { var h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+  function digits(p) { return String(p || '').replace(/\D/g, ''); }
+  function studentKey(w) { return hash((w.kind === 'member' ? 'm:' : 't:') + w.name + ':' + (w.grade && w.grade.id || '')); }
+  /* 예전 판이 기기에 남긴 이름·전화번호 지우기 */
+  function cleanOld() {
+    try {
+      localStorage.removeItem('ivyLT_history');
+      Object.keys(localStorage).forEach(function (k) {
+        var m = /^ivyLT_seen_([mt]):/.exec(k); if (!m) return;
+        if (m[1] === 'm') localStorage.setItem('ivyLT_seen_' + hash(k.slice(11)), localStorage.getItem(k));
+        localStorage.removeItem(k);
+      });
+      var p = load(SAVE_KEY);
+      if (p && p.who && (p.who.pw || p.who.phone)) localStorage.removeItem(SAVE_KEY);
+    } catch (e) {}
+  }
   function itemById(id) { return IVY.items.find(function (x) { return x.id === id; }); }
 
   function startTest() {
@@ -233,8 +249,12 @@
     renderQuestion();
   }
 
+  function phoneCheck(p) { return parseInt(hash('p' + digits(p)), 36) % 9973; }
   function saveProgress() {
-    store(SAVE_KEY, { who: who, S: S, view: view && { id: view.item.id, opts: view.opts, plays: view.plays }, savedAt: Date.now() });
+    // 비밀번호와 보호자 연락처는 기기에 남기지 않음 (이어서 풀 때 다시 넣음). 연락처는 맞는지 볼 짧은 확인 숫자만 둠
+    var w = JSON.parse(JSON.stringify(who)); delete w.pw; delete w.phone;
+    if (who.phone) w.pc = phoneCheck(who.phone);
+    store(SAVE_KEY, { who: w, S: S, view: view && { id: view.item.id, opts: view.opts, plays: view.plays }, savedAt: Date.now() });
   }
 
   function renderDtabs() {
@@ -346,18 +366,36 @@
     if (!p || !p.S || p.S.done) return;
     var mins = (Date.now() - p.savedAt) / 60000;
     if (mins > C.resumeMinutes) { store(SAVE_KEY); return; }
-    var w = p.who, name = w.name ? w.name + ' 학생' : '학생 번호 ' + w.no;
+    var w = p.who, name = w.name + ' 학생', isM = w.kind === 'member', inp = $('resumeSecret');
+    inp.type = isM ? 'password' : 'tel'; inp.value = '';
+    inp.placeholder = isM ? '원생 비밀번호' : '보호자 연락처';
     $('resumeTitle').textContent = name + '이(가) 풀던 시험이 있어요';
-    $('resumeSub').textContent = p.S.answers.length + '문항까지 풀었어요 · ' + Math.round(mins) + '분 전';
+    $('resumeSub').textContent = p.S.answers.length + '문항까지 풀었어요 · ' + Math.round(mins) + '분 전 · ' + (isM ? '원생 비밀번호를' : '보호자 연락처를') + ' 다시 넣으면 이어서 풀 수 있어요';
     $('resumeBox').hidden = false;
+    inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); $('resumeBtn').click(); } };
     $('resumeBtn').onclick = function () {
-      who = p.who; S = p.S;
+      var btn = this, v = inp.value.trim();
+      if (!v) { formError('resumeError', inp.placeholder + '를 넣어 주세요.'); return; }
+      if (!isM) {
+        if (phoneCheck(v) !== w.pc) { formError('resumeError', '처음에 넣은 보호자 연락처와 달라요.'); return; }
+        w.phone = digits(v).replace(/^(\d{3})(\d+)(\d{4})$/, '$1-$2-$3'); go(); return;
+      }
+      btn.disabled = true; formError('resumeError', '비밀번호를 확인하고 있어요…');
+      IVY.server.checkMember(v, w.name, w.grade.label).then(function (res) {
+        btn.disabled = false;
+        if (!res || !res.ok) return formError('resumeError', '비밀번호가 맞지 않아요.');
+        w.pw = v; go();
+      }, function () { btn.disabled = false; formError('resumeError', '학원 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'); });
+    };
+    function go() {
+      formError('resumeError', ''); inp.value = '';
+      who = w; S = p.S;
       document.body.classList.toggle('young', who.grade.form === 'SHORT' || who.grade.form === 'KIDS');
       enterTest();
       var it = p.view && itemById(p.view.id);
       if (it && S.pending) { view = { item: it, opts: p.view.opts, plays: p.view.plays, shownAt: Date.now() }; renderQuestion(); }
       else nextQuestion();
-    };
+    }
     $('resumeDrop').onclick = function () { store(SAVE_KEY); $('resumeBox').hidden = true; };
   }
 
@@ -376,34 +414,84 @@
     store(SAVE_KEY);
     // 최근 80문항(기본형 두 번치)을 기억해 두고 다음 시험에서 뺌
     store('ivyLT_seen_' + studentKey(who), S.exclude.concat(S.answers.filter(function (a) { return a.id; }).map(function (a) { return a.id; })).slice(-80));
-    var hist = load('ivyLT_history') || [];
-    hist.unshift({ who: who.kind === 'member' ? { kind: 'member', name: who.name } : { kind: 'trial', name: who.name }, grade: r.grade, date: r.date, total: sc.total, cls: sc.level.cls, gl: sc.glName, AR: sc.AR, L: sc.L });
-    store('ivyLT_history', hist.slice(0, 200));
     tellParent({ type: 'ivy-leveltest-result', result: { grade: r.grade, form: r.form, total: sc.total, className: sc.level.cls, gradeLevel: sc.glName, arEstimate: sc.AR, L: sc.L, ar: sc.level.ar, domains: sc.domains } });
     r.books = IVY.pickBooks(sc, C, IVY.books || [], (who.name || '') + r.date, 8);
+    keepPending(r);
     setTimeout(function () { renderResult(r); sendToAcademy(r); }, 1300);
   }
 
+  /* 아직 학원에 닿지 않은 결과: 창을 닫아도 사라지지 않게 기기에 잠깐 두고, 보내지면 바로 지움 (비밀번호는 두지 않음, 7일 지나면 지움) */
+  var PEND_DAYS = 7;
+  function pendings() {
+    var a = load(PEND_KEY) || [];
+    return a.filter(function (x) { return x && x.payload && Date.now() - x.at < PEND_DAYS * 86400000; });
+  }
+  function setPendings(a) { store(PEND_KEY, a.length ? a : undefined); }
+  function keepPending(r) {
+    r.pid = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    setPendings(pendings().concat([{ pid: r.pid, at: Date.now(), payload: payloadOf(r) }]).slice(-30));
+  }
+  function dropPending(pid) { setPendings(pendings().filter(function (x) { return x.pid !== pid; })); }
+  function sendPending(list, pw) {   // 하나씩 차례로 보내고 { ok, bad, fail } 를 돌려줌
+    var out = { ok: 0, bad: 0, fail: 0 };
+    return list.reduce(function (p, x) {
+      return p.then(function () {
+        return IVY.server.saveResult(x.payload.kind === 'member' ? pw : '', x.payload).then(function () { dropPending(x.pid); out.ok++; },
+          function (e) { if (e.code === 'bad_password') out.bad++; else out.fail++; });
+      });
+    }, Promise.resolve()).then(function () { return out; });
+  }
+  function checkPending() {
+    setPendings(pendings());   // 오래된 것 지우기
+    var trials = pendings().filter(function (x) { return x.payload.kind === 'trial'; });
+    if (trials.length) sendPending(trials).then(function (o) { if (o.ok) toast('지난번에 못 보낸 결과 ' + o.ok + '건을 학원으로 보냈어요.'); drawPending(); });
+    drawPending();
+  }
+  function drawPending() {
+    var a = pendings().filter(function (x) { return x.payload.kind === 'member'; });
+    $('pendBox').hidden = !a.length;
+    $('pendTitle').textContent = '학원에 아직 보내지 못한 결과가 ' + a.length + '건 있어요';
+    sendHeight();
+  }
+  $('pendBtn').addEventListener('click', function () {
+    var btn = this, pw = $('pendPw').value.trim();
+    if (!pw) return formError('pendError', '원생 비밀번호를 넣어 주세요.');
+    btn.disabled = true; formError('pendError', '보내고 있어요…');
+    sendPending(pendings().filter(function (x) { return x.payload.kind === 'member'; }), pw).then(function (o) {
+      btn.disabled = false; $('pendPw').value = '';
+      formError('pendError', o.bad ? '비밀번호가 맞지 않아요.' : o.fail ? '학원 서버에 연결하지 못했어요. 조금 뒤에 다시 눌러 주세요.' : '');
+      if (o.ok) toast('결과 ' + o.ok + '건을 학원으로 보냈어요.');
+      drawPending();
+    });
+  });
+
   /* 학원 서버에 결과 보내기 (원생=비밀번호 확인, 체험=보호자 동의 확인) */
-  function sendToAcademy(r) {
-    var el = $('saveState'), w = r.who;
-    function state(cls, html) { el.className = 'save-state ' + cls; el.innerHTML = html; el.hidden = false; }
-    state('wait', '학원으로 결과를 보내는 중…');
-    var sc = r.score;
-    var payload = {
+  function payloadOf(r) {
+    var w = r.who, sc = r.score;
+    return {
       kind: w.kind, name: w.name, grade: r.grade, phone: w.phone || null, guardian: w.consentBy || null,
       consent: w.kind === 'trial' ? !!w.consentAt : true, form: r.form, total: sc.total, class_name: sc.level.cls,
       grade_level: sc.glName, ar: sc.AR, lexile: sc.L, domains: sc, answers: r.answers, books: r.books,
       duration_sec: r.durationSec, scoring_version: r.scoringVersion
     };
-    IVY.server.saveResult(w.pw, payload).then(function () {
-      r.saved = true; state('ok', '✓ 학원으로 결과가 전달되었어요.');
+  }
+  function sendToAcademy(r) {
+    var el = $('saveState'), w = r.who;
+    function state(cls, html) { el.className = 'save-state ' + cls; el.innerHTML = html; el.hidden = false; }
+    state('wait', '학원으로 결과를 보내는 중…');
+    if (r.saved || r.sending) return;
+    r.sending = true;
+    IVY.server.saveResult(w.pw, payloadOf(r)).then(function () {
+      r.sending = false; r.saved = true; dropPending(r.pid); state('ok', '✓ 학원으로 결과가 전달되었어요.');
     }, function (e) {
+      r.sending = false;
       state('bad', (e.code === 'bad_password' ? '비밀번호가 바뀌어 학원으로 보내지 못했어요.' : e.code === 'network' ? '인터넷 연결 문제로 학원으로 보내지 못했어요.' : '학원 서버 문제로 결과를 보내지 못했어요.') +
-        ' <button type="button" class="link-btn" id="saveRetry">다시 보내기</button> · 안 되면 이 화면을 사진으로 찍어 학원에 보내 주세요.');
+        ' <button type="button" class="link-btn" id="saveRetry">다시 보내기</button> · 결과는 이 기기에 7일 동안 보관돼요. 같은 기기로 이 시험 첫 화면을 다시 열면 보낼 수 있어요.');
       $('saveRetry').onclick = function () { sendToAcademy(r); };
     });
   }
+  // 인터넷이 다시 이어지면 보고 있던 결과를 저절로 다시 보냄
+  window.addEventListener('online', function () { var r = window._ivyLast; if (r && r.pid && !r.saved && !$('result').hidden) sendToAcademy(r); });
 
   /* 학습 안내: 수준별 자세한 공부 방법 (config.js guides) */
   function bookRange(sc) {
@@ -451,8 +539,8 @@
     $('rL').textContent = '약 ' + fmtL(sc.L);
     $('rLBand').textContent = '(' + lv.lLabel + ' 구간)';
     $('rAR').textContent = '약 ' + sc.AR.toFixed(1); $('rARnote').textContent = '미국 학년 기준 읽기 수준';
-    $('glStrip').innerHTML = glStrip(sc.gl, sc.maxGl);
-    $('glMax').textContent = IVY.GRADE_LEVELS[sc.maxGl || 6];
+    $('glStrip').innerHTML = glStrip(sc.gl, maxGl(r));
+    $('glMax').textContent = IVY.GRADE_LEVELS[maxGl(r)];
 
     var dg = '';
     C.domains.forEach(function (dm) {
@@ -549,7 +637,8 @@
     if (!weak.length) weak = [sorted[sorted.length - 1]].filter(function (o) { return strong.indexOf(o) < 0; });
     return { list: list, strong: strong, weak: weak };
   }
-  /* 학년 레벨 줄: 유치 · 초1~6 · 중1~3 · 고1~3, 지금 레벨 칠하기. 시험이 잴 수 있는 곳은 초등 초6, 중등형 중3까지 */
+  /* 학년 레벨 줄: 유치 · 초1~6 · 중1~3 · 고1~3, 지금 레벨 칠하기. 시험이 잴 수 있는 곳은 시험 형태마다 다름 (config.js forms 의 maxGl) */
+  function maxGl(r) { return C.forms[r.form].maxGl || r.score.maxGl || 6; }
   function glStrip(gl, maxGl) {
     return IVY.GRADE_LEVELS.map(function (n, i) {
       var grp = i === 0 ? 'k' : i <= 6 ? 'e' : i <= 9 ? 'm' : 'h';
@@ -604,7 +693,7 @@
       '<section class="s-sum"><div class="s-ring">' + ringSVG(sc.total, lv.color, 120) + '</div>' +
       '<div class="s-cls"><small>학년 레벨</small><b style="color:' + lv.color + '">' + sc.glName + ' 레벨</b><p>' + sc.gradeEq + '</p></div>' +
       '<div class="s-facts"><div><small>예상 읽기 수준</small><b>약 ' + fmtL(sc.L) + '</b><em>' + lv.lLabel + ' 구간</em></div><div><small>AR 수준 (추정)</small><b>약 ' + sc.AR.toFixed(1) + '</b><em>미국 학년 기준 읽기 수준</em></div></div></section>' +
-      '<div class="gl-strip s-gl">' + glStrip(sc.gl, sc.maxGl) + '</div>' +
+      '<div class="gl-strip s-gl">' + glStrip(sc.gl, maxGl(r)) + '</div>' +
 
       '<h3><span>1</span>영역별 진단 결과</h3><table class="s-dom"><tr><th>영역</th><th>점수</th><th class="w">점수 막대</th><th>도달 난이도</th><th>맞힌 문항</th><th>평가</th></tr>' +
       an.list.map(function (o) {
@@ -762,5 +851,7 @@
   });
 
   show('intro');
+  cleanOld();
   checkResume();
+  checkPending();
 })();

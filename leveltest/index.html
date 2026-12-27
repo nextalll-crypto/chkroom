@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>아이비 영어 내비게이션 · 아이비어학원</title>
-  <meta name="description" content="아이비 영어 내비게이션 - 우리 아이 영어, 지금 어디쯤일까요? 딱 맞는 반과 책을 찾아 드려요. 아이비어학원 적응형 영어 진단.">
+  <meta name="description" content="아이비 영어 내비게이션 - 우리 아이 영어, 지금 어디쯤일까요? 지금 수준과 알맞은 공부 방법을 알려 드려요. 아이비어학원 적응형 영어 진단.">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="style.css?v=20261227a">
+  <link rel="stylesheet" href="style.css?v=20261227b">
 </head>
 <body>
   <div class="bg-deco" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -33,7 +33,7 @@
           <div class="hero-copy">
             <span class="eyebrow-dark"><i></i>IVY ENGLISH NAVIGATION</span>
             <h1>아이비 영어<br><em>내비게이션</em></h1>
-            <p class="hero-lead"><b>우리 아이 영어, 지금 어디쯤일까요?</b><br>딱 맞는 반과 책을 찾아 드려요.</p>
+            <p class="hero-lead"><b>우리 아이 영어, 지금 어디쯤일까요?</b><br>지금 수준과 알맞은 공부 방법을 알려 드려요.</p>
             <p class="hero-sub"><b>유아부터 초등, 중학교 3학년까지</b> 볼 수 있어요. 답에 따라 난이도가 바뀌는 적응형 진단으로 어휘 · 듣기 · 문법 · 독해 실력과 읽기 수준을 알려 드립니다.</p>
             <div class="hero-cta">
               <button type="button" class="btn primary big-cta" id="heroStart">진단 시작하기 <span data-icon="arrow"></span></button>
@@ -82,8 +82,17 @@
         <div class="resume" id="resumeBox" hidden>
           <span data-icon="clock"></span>
           <div><b id="resumeTitle">풀던 시험이 있어요</b><small id="resumeSub"></small></div>
+          <input type="password" id="resumeSecret" class="resume-in" autocomplete="off" maxlength="30" aria-label="이어서 풀기 확인">
           <button type="button" class="btn primary" id="resumeBtn">이어서 풀기</button>
           <button type="button" class="link-btn" id="resumeDrop">처음부터</button>
+          <p class="form-error" id="resumeError" hidden></p>
+        </div>
+        <div class="resume" id="pendBox" hidden>
+          <span data-icon="clock"></span>
+          <div><b id="pendTitle"></b><small>원생 비밀번호를 넣으면 지금 보낼 수 있어요. 7일이 지나면 이 기기에서 지워져요.</small></div>
+          <input type="password" id="pendPw" class="resume-in" placeholder="원생 비밀번호" autocomplete="off" maxlength="30" aria-label="원생 비밀번호">
+          <button type="button" class="btn primary" id="pendBtn">학원으로 보내기</button>
+          <p class="form-error" id="pendError" hidden></p>
         </div>
         <div class="block-head">
           <small>STEP 1</small>
@@ -98,7 +107,7 @@
             <ul class="role-list">
               <li data-icon="check">이름 · 학년 · 원생 비밀번호로 시작</li>
               <li data-icon="check">결과가 선생님께 자동 전달</li>
-              <li data-icon="check">학부모 리포트 자동 발급</li>
+              <li data-icon="check">학부모 결과지 바로 확인 · 인쇄</li>
             </ul>
             <span class="role-go">이름으로 시작 <span data-icon="arrow"></span></span>
           </button>
@@ -237,9 +246,10 @@
           <details>
             <summary>자세히 보기</summary>
             <ul>
-              <li><b>모으는 것</b>: 학생 이름, 학년, 보호자 연락처, 시험 기록</li>
+              <li><b>모으는 것</b>: 학생 이름, 학년, 보호자 성함과 연락처, 시험 기록</li>
               <li><b>쓰는 곳</b>: 반 배정과 수업 상담</li>
-              <li><b>보관 기간</b>: 상담 후 <b>1년</b> 동안 보관하고, 등록하지 않으면 지웁니다.</li>
+              <li><b>보관 기간</b>: 상담 후 <b>1년</b> 동안 보관합니다. 1년이 지난 기록은 학원에서 확인해 직접 지웁니다.</li>
+              <li>결과를 학원으로 보내지 못하면, 다시 보낼 수 있게 이 기기에 최대 7일 동안 두고, 그 뒤 이 화면을 열 때 지웁니다.</li>
               <li>동의하지 않을 권리가 있습니다. 다만 동의하지 않으면 체험 시험을 볼 수 없어요.</li>
             </ul>
           </details>
@@ -416,12 +426,12 @@
   </div>
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="icons.js?v=20261227a"></script>
-  <script src="server.js?v=20261227a"></script>
-  <script src="config.js?v=20261227a"></script>
-  <script src="items.js?v=20261227a"></script>
-  <script src="engine.js?v=20261227a"></script>
-  <script src="books.js?v=20261227a"></script>
-  <script src="app.js?v=20261227a"></script>
+  <script src="icons.js?v=20261227b"></script>
+  <script src="server.js?v=20261227b"></script>
+  <script src="config.js?v=20261227b"></script>
+  <script src="items.js?v=20261227b"></script>
+  <script src="engine.js?v=20261227b"></script>
+  <script src="books.js?v=20261227b"></script>
+  <script src="app.js?v=20261227b"></script>
 </body>
 </html>

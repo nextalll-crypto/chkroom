@@ -119,7 +119,7 @@ IVY.Engine = (function () {
     out.total = Math.round(out.total / (wsum || 1) * 10) / 10;   // 안 본 영역은 빼고 다시 나눔 (유아형)
     base = Math.round(base / (wsum || 1) * 10) / 10;
     out.base = base;
-    out.maxGl = top > 5 ? 9 : 6;                             // 이 시험이 잴 수 있는 가장 높은 학년 레벨 (6=초6, 9=중3)
+    out.maxGl = C.forms[s.form].maxGl || (top > 5 ? 9 : 6);                             // 이 시험이 잴 수 있는 가장 높은 학년 레벨 (시험 형태마다 다름, config.js)
     var lvls = C.levels, U = C.upper;
     for (var i = 0; i < lvls.length; i++) {
       if (base >= lvls[i].min) {
