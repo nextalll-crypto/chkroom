@@ -167,13 +167,15 @@
   /* 소리 파일(audio/문항번호.mp3)을 먼저 틀고, 파일이 없거나 안 열리면 기기 음성으로 읽기 */
   var curAudio = null;
   function playFile(src, fallback, done) {
-    var started = false, a = new Audio(src);
+    var started = false, fell = false, a = new Audio(src);
+    // 다음 문제로 넘어간 뒤(curAudio가 바뀜)에는 옛 소리의 뒤처리를 하지 않음. 기기 음성은 한 번만 부름
+    function fall() { if (fell || curAudio !== a) return; fell = true; fallback(); }
     if (curAudio) { try { curAudio.pause(); } catch (e) {} }
     curAudio = a;
     a.onplaying = function () { started = true; };
-    a.onended = function () { done && done(); };
-    a.onerror = function () { if (!started) fallback(); else done && done(); };
-    a.play().catch(function () { if (!started) fallback(); });
+    a.onended = function () { if (curAudio === a) done && done(); };
+    a.onerror = function () { if (curAudio !== a) return; if (!started) fall(); else done && done(); };
+    a.play().catch(function () { if (!started) fall(); });
   }
   function playAudio(item, done) {
     var src = item.audio || ('audio/' + item.id + '.mp3');
@@ -296,7 +298,8 @@
     if (!view || view.plays >= 2) return;
     view.plays++; saveProgress();
     $('listenBox').classList.add('playing'); updatePlays();
-    playAudio(view.item, function () { $('listenBox').classList.remove('playing'); updatePlays(); });
+    var v = view;
+    playAudio(v.item, function () { if (view !== v) return; $('listenBox').classList.remove('playing'); updatePlays(); });
   });
 
   function choose(i) {
@@ -311,6 +314,7 @@
     if (choice === null || !view) return;
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; }
+    $('listenBox').classList.remove('playing');   // 소리가 끝나기 전에 넘어가도 다음 듣기 단추가 잠기지 않게
     var sec = Math.round((Date.now() - view.shownAt) / 1000);
     E.answer(S, C, view.item, view.opts[choice], { sec: sec, plays: view.plays });
     view = null;
