@@ -40,7 +40,7 @@ IVY.config = {
 
   /* 학년: 시험 형태와 시작 난이도 (초등 L1~L5, 중등형은 L7까지) */
   grades: [
-    { id: 'K',  label: '유아부',       form: 'KIDS',     startLevel: 1 },
+    { id: 'K',  label: '유아부',       form: 'KIDS',     startLevel: 1, closed: true },   // closed: 고를 수 없음. 초등 입학 전 아이의 모집·반 배정 시험이 2026-10-01부터 금지됨 (학원법). 지난 결과를 관리자 화면에서 열어 보려고 줄은 남겨 둠
     { id: 'E1', label: '초등 1학년',   form: 'SHORT',    startLevel: 1 },
     { id: 'E2', label: '초등 2학년',   form: 'SHORT',    startLevel: 1 },
     { id: 'E3', label: '초등 3학년',   form: 'STANDARD', startLevel: 2 },
