@@ -52,7 +52,7 @@
 
   document.querySelectorAll('.grade-grid').forEach(function (grid) {
     var key = grid.getAttribute('data-for');
-    C.grades.forEach(function (g) {
+    C.grades.filter(function (g) { return !g.closed; }).forEach(function (g) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'grade-btn'; b.textContent = g.label;
       b.addEventListener('click', function () {
@@ -366,6 +366,8 @@
   function checkResume() {
     var p = load(SAVE_KEY);
     if (!p || !p.S || p.S.done) return;
+    var pg = p.who && C.grades.find(function (g) { return g.id === p.who.grade.id; });
+    if (!pg || pg.closed) { store(SAVE_KEY); return; }   // 이제 볼 수 없는 학년(유아부)의 풀던 시험은 이어 풀지 않음
     var mins = (Date.now() - p.savedAt) / 60000;
     if (mins > C.resumeMinutes) { store(SAVE_KEY); return; }
     var w = p.who, name = w.name + ' 학생', isM = w.kind === 'member', inp = $('resumeSecret');
